@@ -58,6 +58,7 @@ textarea{font:15px Inter,sans-serif;width:100%;min-height:90px;padding:10px;bord
 .menu{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}.mi{display:flex;overflow-x:auto;width:100%;gap:4px;padding:0 max(5vw,16px);max-width:1240px;margin:0 auto}.mi a{flex:none;display:flex;align-items:center;min-height:46px;padding:0 12px;color:var(--teal);font-weight:600;text-decoration:none;border-radius:8px}.mi a:hover{background:var(--tealbg)}
 .stars{display:flex;gap:4px;margin:12px 0}.stars button{font-size:30px;line-height:1;width:46px;height:46px;border:0;background:none;color:var(--rule);cursor:pointer}.stars button.on{color:#e0a100}
 .exp{display:inline-block;margin-left:6px;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--s);color:#fff}.exp.soon{background:#b26a00}.st{color:#b07d00;font-weight:600;margin-left:6px}
+.row.mine{background:var(--tealbg);box-shadow:inset 4px 0 0 var(--teal)}.mytag{display:inline-block;margin-left:6px;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--teal);color:#fff}
 .out{white-space:pre-wrap;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:16px;margin-top:14px;min-height:60px}
 @media(max-width:700px){.row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n r" "b z"}.row>:nth-child(1){grid-area:n}.row>:nth-child(2){grid-area:b}.row>:nth-child(3){grid-area:z}.row>:nth-child(4){grid-area:r;text-align:right}.head{display:none}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
@@ -81,7 +82,7 @@ textarea{font:15px Inter,sans-serif;width:100%;min-height:90px;padding:10px;bord
 </div>
 </div></header>
 
-<nav class="menu" aria-label="Menü"><div class="scroll mi"><a href="#konten">Konten</a><a href="#karten">Kreditkarten</a><a href="#kredit">Kredit</a><a href="#schufa-antrag">Schufa</a><a href="#ki">KI-Prüfung</a><a href="#bewertung">Bewertung</a><a href="#update">Update</a></div></nav>
+<nav class="menu" aria-label="Menü"><div class="scroll mi"><a href="#meinebank">Meine Bank</a><a href="#konten">Konten</a><a href="#karten">Kreditkarten</a><a href="#kredit">Kredit</a><a href="#schufa-antrag">Schufa</a><a href="#ki">KI-Prüfung</a><a href="#bewertung">Bewertung</a><a href="#update">Update</a></div></nav>
 <section class="band" id="status" style="padding-block:18px;background:var(--tealbg)"><div class="wrap">
 <div style="display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline"><b id="stStand">Daten: Stand 27.11.2026</b><span class="note" id="stAuto">Angebote werden täglich automatisch neu recherchiert.</span></div>
 <ul id="stList" style="margin:8px 0 0"></ul>
@@ -89,7 +90,36 @@ textarea{font:15px Inter,sans-serif;width:100%;min-height:90px;padding:10px;bord
 </div></section>
 
 <main>
-<section class="band" id="konten"><div class="wrap">
+<section class="band" id="meinebank"><div class="wrap">
+<h2>Deine aktuelle Bank im Vergleich</h2>
+<p>Wähle deine jetzige Bank. Sie wird in der Rangliste markiert und mit dem besten Konto für dich verglichen. Noch genauer wird es mit deinen echten Kosten aus dem Jahresabschluss oder mit der KI-Analyse deiner Kontoauszüge.</p>
+<div class="sheet">
+<div class="calc">
+<div style="grid-column:1/-1"><label for="obSel">Meine Bank</label><select id="obSel"></select></div>
+<div class="obC"><label for="obName">Name der Bank</label><input id="obName" placeholder="z. B. Sparkasse"></div>
+<div class="obC"><label for="obFee">Kontoführung € / Monat</label><input id="obFee" type="number" step="0.1" value="0"></div>
+<div class="obC"><label for="obKart">Karten € / Jahr</label><input id="obKart" type="number" step="0.1" value="0"></div>
+<div class="obC"><label for="obZ">Guthabenzins %</label><input id="obZ" type="number" step="0.01" value="0"></div>
+<div class="obC"><label for="obDispo">Dispozins %</label><input id="obDispo" type="number" step="0.1" value=""></div>
+<div><label for="obReal">Echte Kosten € / Jahr (aus Jahresabschluss, optional)</label><input id="obReal" type="number" step="0.01" placeholder="leer = geschätzt"></div>
+</div>
+<div class="verdict" id="obSum" style="margin-top:14px">Wähle oben deine Bank.</div>
+</div>
+
+<h3 style="margin-top:28px">Kontoauszüge und Jahresabschluss von der KI prüfen lassen</h3>
+<p>Lade Kontoauszüge (am besten 3–12 Monate) und/oder den Jahresabschluss bzw. die jährliche Entgeltaufstellung deiner Bank hoch. Banken müssen dir diese Aufstellung über alle Kontogebühren einmal im Jahr kostenlos geben. Die KI ermittelt deine echten Kosten und Zinsen und wie du das Konto nutzt (Gehalt, Guthaben, Bargeld, Ausland, Dispo). Dann sagt sie dir, ob sich ein Wechsel lohnt und wohin.</p>
+<div class="cols">
+<div class="drop"><label for="kaFile" style="font-size:16px">📄 Kontoauszüge (PDF, CSV oder Fotos)</label><input id="kaFile" type="file" accept="application/pdf,text/csv,text/plain,.csv,.txt,image/jpeg,image/png,image/webp" multiple><div class="note" id="kaInfo">Noch keine Datei.</div></div>
+<div class="drop"><label for="jaFile" style="font-size:16px">🧾 Jahresabschluss / Entgeltaufstellung</label><input id="jaFile" type="file" accept="application/pdf,text/csv,text/plain,.csv,.txt,image/jpeg,image/png,image/webp" multiple><div class="note" id="jaInfo">Noch keine Datei.</div></div>
+</div>
+<label for="kaText" style="margin-top:12px">…oder Umsätze/Gebühren als Text einfügen</label>
+<textarea id="kaText" placeholder="z. B. Kontoführung 6,90 € monatlich, Girocard 12 €/Jahr, Dispozinsen 2025: 84 €, Gehalt 2.300 €"></textarea>
+<div class="acts"><button class="btn" id="kaBtn">Mit KI analysieren</button><button class="btn alt" id="kaStop" hidden>Stopp</button><button class="btn alt" id="kaApply" hidden>Werte übernehmen</button></div>
+<p class="note">Datenschutz: Die Dateien werden nur in deinem Browser gelesen und direkt an Claude über dein Konto geschickt. Hier wird nichts gespeichert. Schwärze am besten vorher IBAN, Namen und Adresse. Die KI nennt keine Kontonummern.</p>
+<div class="out" id="kaOut">Noch keine Analyse.</div>
+</div></section>
+
+<section class="band" id="konten" style="border-top:1px solid var(--rule)"><div class="wrap">
 <h2>Rangliste für dich</h2>
 <p class="note">Ertrag = Dauerzins auf dein Guthaben minus Kontogebühren. Aktionszinsen und Boni stehen im Detail. Antippen für Details und Anmeldung.</p>
 <div id="list"></div>
@@ -297,7 +327,8 @@ let K=[
 {n:"Consorsbank Visa Gold",netz:"Visa",art:"Charge",fee:108,feeT:"108 €/Jahr",fx:"0 %",bar:"0 €",hint:"nur für Vielreisende mit Versicherungsbedarf",r:"schlecht",url:"https://www.consorsbank.de"},
 {n:"Payback Visa",netz:"Visa",art:"Revolving",fee:29,feeT:"29 €/Jahr",fx:"0 %",bar:"2 % (min. 5 €)",hint:"lohnt nur für fleißige Payback-Sammler",r:"schlecht",url:"https://www.payback.de"},
 {n:"C24 Mastercard Debit",netz:"Mastercard",art:"Debit",fee:0,fx:"0 %",bar:"4× im Monat gratis, danach 2 €",hint:"zum C24 Smartkonto",r:"gut",url:"https://c24.de"}];
-const APPV="1.3";let M={ratenkreditEff:8.99,besichertEff:5.47,schufaBonitaetsauskunft:"ca. 29,95 € einmalig"},STAND="2026-11-27",AVG={};
+const APPV="1.4";let OB={id:"",name:"",fee:0,kart:0,z:0,dispo:"",real:""};
+let M={ratenkreditEff:8.99,besichertEff:5.47,schufaBonitaetsauskunft:"ca. 29,95 € einmalig"},STAND="2026-11-27",AVG={};
 const RK={"sehr gut":3,"gut":2,"schlecht":1},cls={"sehr gut":"b-sg","gut":"b-g","schlecht":"b-s"};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -309,8 +340,10 @@ function render(){
  const s=$("sort").value;
  L.sort((a,b)=>{const A=calc(a),C=calc(b);if(s=="rating")return RK[b.r]-RK[a.r]||C.ertrag-A.ertrag;if(s=="kosten")return (A.kosten??99)-(C.kosten??99)||C.ertrag-A.ertrag;return C.ertrag-A.ertrag||RK[b.r]-RK[a.r]});
  const mx=Math.max(...B.map(b=>b.z),0.01);
- $("list").innerHTML='<div class="row head"><div>Bank</div><div>Dauerzins</div><div class="num">Ertrag/Jahr</div><div>Urteil</div></div>'+(L.length?L.map(b=>{const c=calc(b);const k=c.pays?(c.kosten==null?"Gebühr fällig":"−"+eur(c.kosten)+" Gebühr"):"kostenlos";return `<div class="row" data-id="${b.id}" tabindex="0" role="button" aria-label="${esc(b.n)} Details"><div><div class="nm">${esc(b.n)}</div><div class="sub">${esc(b.karte)}${expTag(b)}${starTag(b.id)}</div></div><div><div class="bar"><i style="width:${b.z/mx*100}%"></i></div><div class="sub">${b.z.toLocaleString("de-DE")} % · ${esc(k)}</div></div><div class="num">${c.kosten==null&&c.pays?"?":eur(c.ertrag)}</div><div><span class="badge ${cls[b.r]}">${b.r}</span></div></div>`}).join(""):'<p class="note">Kein Konto passt zu diesen Filtern.</p>');
+ const OBid=OB.id;
+ $("list").innerHTML=(OBid=="custom"?customRow():"")+'<div class="row head"><div>Bank</div><div>Dauerzins</div><div class="num">Ertrag/Jahr</div><div>Urteil</div></div>'+(L.length?L.map(b=>{const c=calc(b);const k=c.pays?(c.kosten==null?"Gebühr fällig":"−"+eur(c.kosten)+" Gebühr"):"kostenlos";return `<div class="row${b.id==OBid?" mine":""}" data-id="${b.id}" tabindex="0" role="button" aria-label="${esc(b.n)} Details"><div><div class="nm">${esc(b.n)}${b.id==OBid?'<span class="mytag">Deine Bank</span>':""}</div><div class="sub">${esc(b.karte)}${expTag(b)}${starTag(b.id)}</div></div><div><div class="bar"><i style="width:${b.z/mx*100}%"></i></div><div class="sub">${b.z.toLocaleString("de-DE")} % · ${esc(k)}</div></div><div class="num">${c.kosten==null&&c.pays?"?":eur(c.ertrag)}</div><div><span class="badge ${cls[b.r]}">${b.r}</span></div></div>`}).join(""):'<p class="note">Kein Konto passt zu diesen Filtern.</p>');
  if(sel)showDetail(sel,false);
+ obSummary(L);
 }
 function showDetail(id,scroll=true){
  const b=B.find(x=>x.id==id);if(!b)return;sel=id;const c=calc(b);
@@ -357,7 +390,7 @@ async function runAI(){
  if(!sample){$("aiNa").hidden=false;return}
  ctl?.abort();ctl=new AbortController();$("aiStop").hidden=false;$("aiBtn").disabled=true;$("aiOut").textContent="Prüfe…";
  const prof={gehalt:+$("geh").value,guthaben:+$("gut").value,filter:{visa:$("fVisa").checked,ohneMindest:$("fFree").checked,dispo:$("fDispo").checked}};
- const data={konten:B.map(({krUrl,url,...r})=>({...r,...KX[r.id]})),kreditkarten:K.map(({url,...r})=>r),haushalt:haus()};
+ const data={konten:B.map(({krUrl,url,...r})=>({...r,...KX[r.id]})),kreditkarten:K.map(({url,...r})=>r),haushalt:haus(),meineBank:obCalc()?{...obCalc(),eingaben:OB}:null};
  const prompt=`Du bist ein unabhängiger, kritischer Finanzprüfer. Heute ist der 27.11.2026. Antworte auf Deutsch, knapp, ohne Markdown-Tabellen.
 Aufgabe:
 1) PRÜFUNG: Prüfe die Vergleichsdaten auf Widersprüche, unplausible Werte und ob die Urteile (sehr gut/gut/schlecht) zu den Daten passen. Nenne konkrete Bank + Punkt.
@@ -421,7 +454,7 @@ function status(){
  $("stList").innerHTML=items.map(t=>`<li>${esc(t)}</li>`).join("")||"<li>Keine abgelaufenen Aktionen.</li>";
  $("uStand").textContent=fmtD(STAND);$("uApp").textContent=APPV;$("schufaPreis").textContent=M.schufaBonitaetsauskunft||"ca. 29,95 € einmalig";
 }
-const LOG=["1.3 – Menü, Update-Funktion, Bewertungen, Schufa-Antrag, tägliche Prüfung, Ablauf-Hinweise","1.2 – Kreditkarten, Kredit-Bewertung, Zinsen erklärt, Haushaltsrechner, Schufa-Auswertung","1.1 – Erste Version: Gehaltskonten mit Zinsen und KI-Prüfung"];
+const LOG=["1.4 – Meine Bank im Vergleich, Kontoauszüge und Jahresabschluss per KI analysieren","1.3 – Menü, Update-Funktion, Bewertungen, Schufa-Antrag, tägliche Prüfung, Ablauf-Hinweise","1.2 – Kreditkarten, Kredit-Bewertung, Zinsen erklärt, Haushaltsrechner, Schufa-Auswertung","1.1 – Erste Version: Gehaltskonten mit Zinsen und KI-Prüfung"];
 $("uLog").innerHTML=LOG.map(t=>`<li>${esc(t)}</li>`).join("");
 /* Update: Daten neu laden */
 async function loadData(manual){
@@ -430,7 +463,7 @@ async function loadData(manual){
   const neu=d.stand&&d.stand!==STAND;
   if(Array.isArray(d.konten)&&d.konten.length)B=d.konten;if(Array.isArray(d.kreditkarten)&&d.kreditkarten.length)K=d.kreditkarten;if(d.kredit)KX=Object.assign({},KX,d.kredit);
   if(d.markt)M=Object.assign({},M,d.markt);if(d.stand)STAND=d.stand;window.__H=Array.isArray(d.hinweise)?d.hinweise:[];
-  render();renderK();lohnt();status();$("ktab").innerHTML=B.map(ktRow).join("");
+  obOpts();render();renderK();lohnt();status();$("ktab").innerHTML=B.map(ktRow).join("");
   if(manual)$("uMsg").textContent=(d.appVersion&&d.appVersion>APPV)?"Neue App-Version "+d.appVersion+" verfügbar – Seite neu laden.":neu?"Neue Konditionen geladen (Stand "+fmtD(STAND)+").":"Alles aktuell – Stand "+fmtD(STAND)+".";
  }catch(e){if(manual)$("uMsg").textContent="Update-Server nicht erreichbar – gezeigt wird der Stand "+fmtD(STAND)+".";status()}
 }
@@ -469,7 +502,77 @@ $("sForm").addEventListener("submit",e=>{e.preventDefault();const v=id=>$(id).va
  const body=$("fArt").value=="frei"?`Antrag auf unentgeltliche Datenkopie nach Art. 15 DSGVO\n\nSehr geehrte Damen und Herren,\n\nhiermit beantrage ich gemäß Art. 15 DSGVO eine kostenlose Kopie aller zu meiner Person gespeicherten Daten. Bitte teilen Sie mir insbesondere mit:\n– alle gespeicherten Daten und deren Herkunft,\n– meinen aktuellen SCHUFA-Score und die zugrunde liegenden Kriterien,\n– an wen in den letzten 12 Monaten Daten oder Scores übermittelt wurden,\n– die Speicherdauer der Daten.\n\nIch bitte um Zusendung an die oben genannte Anschrift innerhalb der gesetzlichen Frist von einem Monat. Ich beantrage ausdrücklich die unentgeltliche Datenkopie und kein kostenpflichtiges Produkt.\n\n`:`Antrag auf Berichtigung nach Art. 16 DSGVO\n\nSehr geehrte Damen und Herren,\n\nin meinen bei Ihnen gespeicherten Daten ist folgender Eintrag unrichtig:\n${v("fKorr")||"(bitte Eintrag beschreiben)"}\n\nIch fordere Sie auf, diesen Eintrag gemäß Art. 16 DSGVO unverzüglich zu berichtigen bzw. zu löschen und mir die Korrektur schriftlich zu bestätigen. Bis zur Klärung bitte ich, den Eintrag als bestritten zu kennzeichnen.\n\n`;
  $("fOut").value=kopf+body+id+"Mit freundlichen Grüßen\n\n\n_______________________\n"+v("fVor")+" "+v("fNach");$("fMsg").textContent="Brief fertig – kopieren, ausdrucken, unterschreiben."});
 $("fCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("fOut").value);$("fMsg").textContent="Kopiert."}catch(e){$("fOut").select();$("fMsg").textContent="Text markiert – mit Strg+C kopieren."}};
-rOpts();rStars(0);render();rate();lohnt();haus();renderK();status();loadData(false);
+
+/* Meine Bank */
+function obLoad(){try{const s=JSON.parse(localStorage.getItem("gkv_ob")||"null");if(s)OB=Object.assign(OB,s)}catch(e){}}
+function obSave(){try{localStorage.setItem("gkv_ob",JSON.stringify(OB))}catch(e){}}
+function obOpts(){const cur=OB.id;$("obSel").innerHTML='<option value="">– bitte wählen –</option>'+B.map(b=>`<option value="${b.id}">${esc(b.n)}</option>`).join("")+'<option value="custom">Andere Bank (eigene Werte eingeben)</option>';$("obSel").value=cur}
+function obFill(){$("obName").value=OB.name||"";$("obFee").value=OB.fee||0;$("obKart").value=OB.kart||0;$("obZ").value=OB.z||0;$("obDispo").value=OB.dispo??"";$("obReal").value=OB.real??"";document.querySelectorAll(".obC").forEach(e=>e.hidden=OB.id!="custom")}
+function obRead(){const prev=OB.id;OB.id=$("obSel").value;if(prev!==OB.id){$("obReal").value=""}OB.name=$("obName").value.trim();OB.fee=+$("obFee").value||0;OB.kart=+$("obKart").value||0;OB.z=+$("obZ").value||0;OB.dispo=$("obDispo").value;OB.real=$("obReal").value;obSave()}
+/** Ertrag/Kosten der eigenen Bank pro Jahr */
+function obCalc(){const gu=+$("gut").value||0;if(!OB.id)return null;
+ if(OB.id=="custom"){const kosten=OB.real!==""&&OB.real!=null?+OB.real:OB.fee*12+OB.kart;return{name:OB.name||"Deine Bank",z:OB.z,kosten,zins:gu*OB.z/100,ertrag:gu*OB.z/100-kosten,known:true}}
+ const b=B.find(x=>x.id==OB.id);if(!b)return null;const c=calc(b);const real=OB.real!==""&&OB.real!=null;const kosten=real?+OB.real:c.kosten;
+ return{name:b.n,z:b.z,kosten,zins:c.zins,ertrag:kosten==null?null:c.zins-kosten,known:kosten!=null}}
+function customRow(){const m=obCalc();if(!m)return"";const mx=Math.max(...B.map(b=>b.z),0.01);
+ return `<div class="row mine"><div><div class="nm">${esc(m.name)}<span class="mytag">Deine Bank</span></div><div class="sub">eigene Werte</div></div><div><div class="bar"><i style="width:${Math.min(100,m.z/mx*100)}%"></i></div><div class="sub">${m.z.toLocaleString("de-DE")} % · ${m.kosten?"−"+eur(m.kosten)+" Kosten":"kostenlos"}</div></div><div class="num">${eur(m.ertrag)}</div><div><span class="badge b-g">deine</span></div></div>`}
+function obSummary(L){const el=$("obSum");if(!el)return;const m=obCalc();
+ if(!m){el.className="verdict";el.textContent="Wähle oben deine Bank – dann siehst du, was ein Wechsel bringt.";return}
+ const alt=(L||B).filter(b=>b.id!=OB.id).map(b=>({b,c:calc(b)})).filter(x=>!(x.c.pays&&x.c.kosten==null)).sort((a,b)=>b.c.ertrag-a.c.ertrag)[0];
+ if(!alt){el.className="verdict";el.textContent="Kein Vergleichskonto passt zu den Filtern.";return}
+ if(!m.known){el.className="verdict v-g";el.textContent=`${m.name}: Bei deinem Gehalt fällt eine Kontogebühr an, deren Höhe hier fehlt. Trag die echten Kosten aus dem Jahresabschluss ein (Feld oben) – dann rechne ich genau.`;return}
+ const diff=alt.c.ertrag-m.ertrag;
+ if(diff>50){el.className="verdict v-s";el.textContent=`${m.name}: ${eur(m.ertrag)} pro Jahr. Mit ${alt.b.n} wären es ${eur(alt.c.ertrag)} – also rund ${eur(diff)} mehr im Jahr. Ein Wechsel lohnt sich wahrscheinlich.`}
+ else if(diff>0){el.className="verdict v-g";el.textContent=`${m.name}: ${eur(m.ertrag)} pro Jahr. Bestes Konto für dich: ${alt.b.n} mit ${eur(alt.c.ertrag)} (+${eur(diff)}). Kleiner Unterschied – Wechsel nur, wenn dir Karte, Service oder Bargeld dort besser passen.`}
+ else{el.className="verdict v-sg";el.textContent=`${m.name}: ${eur(m.ertrag)} pro Jahr – damit bist du schon beim besten Angebot für dein Profil. Ein Wechsel bringt nichts.`}}
+["obSel","obName","obFee","obKart","obZ","obDispo","obReal"].forEach(i=>$(i).addEventListener("input",()=>{obRead();obFill();render()}));
+/* Kontoauszüge + Jahresabschluss mit KI */
+let kaFiles=[],jaFiles=[],kaCtl=null,kaVals=null;
+$("kaFile").addEventListener("change",e=>{kaFiles=[...e.target.files];$("kaInfo").textContent=kaFiles.length?kaFiles.map(f=>f.name).join(", "):"Noch keine Datei."});
+$("jaFile").addEventListener("change",e=>{jaFiles=[...e.target.files];$("jaInfo").textContent=jaFiles.length?jaFiles.map(f=>f.name).join(", "):"Noch keine Datei."});
+async function readAny(files,label,maxImg,imgs){let t="";
+ for(const f of files){const n=(f.name||"").toLowerCase();
+  if(f.type=="application/pdf"||n.endsWith(".pdf")){const r=await readPdf(f,Math.max(0,maxImg-imgs.length));t+=`\n=== ${label}: ${f.name} ===\n`+r.text;if(r.text.replace(/\s|---|Seite \d+/g,"").length<300)imgs.push(...r.imgs)}
+  else if(f.type.startsWith("image/")){if(imgs.length<maxImg)imgs.push(f)}
+  else t+=`\n=== ${label}: ${f.name} ===\n`+(await f.text()).slice(0,60000)}
+ return t}
+async function runKA(){
+ if(!sample){$("kaOut").textContent="KI ist in dieser Ansicht nicht verfügbar – öffne die Seite in Claude.";return}
+ kaCtl?.abort();kaCtl=new AbortController();$("kaStop").hidden=false;$("kaBtn").disabled=true;$("kaApply").hidden=true;kaVals=null;$("kaOut").textContent="Lese Dateien…";
+ try{const lim=await sample.limits().catch(()=>({}));const maxImg=lim.images?.maxCount||0;let imgs=[];
+  let text=await readAny(kaFiles,"Kontoauszug",maxImg,imgs);text+=await readAny(jaFiles,"Jahresabschluss/Entgeltaufstellung",maxImg,imgs);
+  const extra=$("kaText").value.trim();if(extra)text+="\n=== Eingabe des Nutzers ===\n"+extra;imgs=imgs.slice(0,maxImg);
+  if(!text.trim()&&!imgs.length){$("kaOut").textContent="Bitte Kontoauszüge oder Jahresabschluss wählen oder Text einfügen.";return}
+  $("kaOut").textContent="Claude analysiert…";
+  const bank=OB.id?(OB.id=="custom"?{name:OB.name||"eigene Bank",kontofuehrung_monat:OB.fee,karten_jahr:OB.kart,zins:OB.z,dispo:OB.dispo}:B.find(b=>b.id==OB.id)):"unbekannt";
+  const prompt=`Du bist ein unabhängiger, ehrlicher Bankberater in Deutschland. Heute ist ${new Date().toLocaleDateString("de-DE")}. Antworte auf Deutsch, einfach, ohne Markdown-Tabellen, mit kurzen Überschriften.
+Du bekommst Kontoauszüge und/oder den Jahresabschluss bzw. die jährliche Entgeltaufstellung (Zahlungskontengesetz) der aktuellen Bank des Nutzers.
+Aufgabe:
+1) DEINE KOSTEN: Ermittle alle Kosten eines Jahres (Kontoführung, Karten, Buchungen, Bargeld, Auslandseinsatz, Dispo-/Überziehungszinsen, Sonstiges) und die erhaltenen Guthabenzinsen. Rechne auf 12 Monate hoch, wenn weniger Monate vorliegen, und sag das.
+2) DEINE NUTZUNG: monatlicher Gehaltseingang, durchschnittliches Guthaben, wie oft Bargeld/Ausland/Dispo, ob Daueraufträge/Lastschriften viele sind (Wechselaufwand).
+3) WECHSEL JA ODER NEIN: Vergleiche mit den Konten in den Vergleichsdaten. Nenne die 2 passendsten Konten mit erwarteter Ersparnis pro Jahr in Euro, Bedingungen (Mindestgeldeingang) und Haken. Sag klar, ob ein Wechsel sinnvoll ist. Wechselaufwand: Kontowechselservice nach Zahlungskontengesetz ist kostenlos.
+4) AUFFÄLLIGES: Teure Posten, die man auch ohne Wechsel sparen kann (z. B. Dispo, Girocard, Bargeld an fremden Automaten).
+Nenne keine IBAN, Kontonummern, Namen oder Adressen. Keine Anlage- oder Rechtsberatung, nur Einordnung.
+Ganz am Ende eine einzige Zeile genau so: WERTE {"kosten_jahr":Zahl,"kontofuehrung_monat":Zahl,"karten_jahr":Zahl,"guthabenzins":Zahl,"dispozins":Zahl oder null,"gehalt_monat":Zahl oder null,"guthaben_schnitt":Zahl oder null,"bank_name":"Text"}
+Aktuelle Bank laut Nutzer: ${JSON.stringify(bank)}
+Profil: ${JSON.stringify({gehalt:+$("geh").value,guthaben:+$("gut").value})}
+Vergleichsdaten (Stand ${STAND}): ${JSON.stringify(B.map(({url,krUrl,pro,con,...r})=>r))}
+Unterlagen:
+${text.slice(0,120000)}`;
+  const opt={signal:kaCtl.signal,cache:false,onText:({text})=>{$("kaOut").textContent=text.replace(/\n?WERTE\s*\{[\s\S]*$/,"")}};if(imgs.length)opt.images=imgs;
+  const r=await sample(prompt,opt);
+  const m=r.text.match(/WERTE\s*(\{[\s\S]*?\})\s*$/);
+  $("kaOut").textContent=r.text.replace(/\n?WERTE\s*\{[\s\S]*$/,"")+(r.truncated?"\n…(gekürzt)":"");
+  if(m){try{kaVals=JSON.parse(m[1]);$("kaApply").hidden=false}catch(e){}}
+ }catch(e){$("kaOut").textContent=e?.code=="not_granted"?"KI-Zugriff wurde nicht erlaubt.":e?.code=="rate_limited"?"Zu viele Anfragen – bitte kurz warten.":e?.code=="cancelled"||e?.name=="AbortError"?"Gestoppt.":e?.code=="image_rejected"?"Bild nicht lesbar – bitte PDF oder anderes Foto nutzen.":"Analyse fehlgeschlagen: "+(e?.message||e)}
+ finally{$("kaStop").hidden=true;$("kaBtn").disabled=false}}
+$("kaBtn").onclick=runKA;$("kaStop").onclick=()=>kaCtl?.abort();
+$("kaApply").onclick=()=>{const v=kaVals;if(!v)return;const num=x=>typeof x=="number"&&isFinite(x)?x:null;
+ if(num(v.kosten_jahr)!=null)OB.real=String(Math.round(v.kosten_jahr*100)/100);
+ if(!OB.id||OB.id=="custom"){OB.id="custom";if(v.bank_name)OB.name=String(v.bank_name).slice(0,60);if(num(v.kontofuehrung_monat)!=null)OB.fee=v.kontofuehrung_monat;if(num(v.karten_jahr)!=null)OB.kart=v.karten_jahr;if(num(v.guthabenzins)!=null)OB.z=v.guthabenzins;if(num(v.dispozins)!=null)OB.dispo=String(v.dispozins)}
+ if(num(v.gehalt_monat)!=null)$("geh").value=Math.round(v.gehalt_monat);if(num(v.guthaben_schnitt)!=null)$("gut").value=Math.round(v.guthaben_schnitt);
+ obSave();obOpts();obFill();render();save();$("kaApply").hidden=true;$("meinebank").scrollIntoView({behavior:"smooth"})};
+obLoad();obOpts();obFill();rOpts();rStars(0);render();rate();lohnt();haus();renderK();status();loadData(false);
 (async()=>{for(let i=0;i<40&&sample===null;i++)await new Promise(r=>setTimeout(r,250));if(sample)autoCheck()})();
 }
 </script>
