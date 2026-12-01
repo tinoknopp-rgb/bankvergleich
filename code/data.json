@@ -1,6 +1,6 @@
 {
- "stand": "2026-11-27",
- "geprueft": "2026-11-27T21:40:00+01:00",
+ "stand": "2026-12-01",
+ "geprueft": "2026-12-01T20:30:00+01:00",
  "markt": {
   "ratenkreditEff": 8.99,
   "besichertEff": 5.47,
@@ -11,6 +11,8 @@
  "konten": [
   {
    "id": "tr",
+   "cash": "keine Einzahlung möglich",
+   "land": "Deutschland (Zweigniederlassung)",
    "n": "Trade Republic",
    "t": "Neobank/Broker",
    "fee": 0,
@@ -41,6 +43,9 @@
   },
   {
    "id": "c24",
+   "cashOk": 1,
+   "cash": "über ReiseBank – Gebühr laut Preisverzeichnis",
+   "land": "Deutschland",
    "n": "C24 Smartkonto",
    "t": "Direktbank (CHECK24)",
    "fee": 0,
@@ -71,6 +76,9 @@
   },
   {
    "id": "dkb",
+   "cashOk": 1,
+   "cash": "„Cash im Shop“ im Handel per App: 1,5 % (50–999,99 €/Tag); DKB-Automat 1,5 % (min. 2,50 €, max. 15 €)",
+   "land": "Deutschland",
    "n": "DKB Girokonto",
    "t": "Direktbank",
    "fee": null,
@@ -101,6 +109,9 @@
   },
   {
    "id": "ing",
+   "cashOk": 1,
+   "cash": "ING-Automaten: 1 % (min. 2,50 €, max. 7,50 €); im Handel per App 1,5 %",
+   "land": "Deutschland",
    "n": "ING Girokonto",
    "t": "Direktbank",
    "fee": 4.9,
@@ -132,6 +143,9 @@
   },
   {
    "id": "nor",
+   "cashOk": 1,
+   "cash": "kostenlos an Automaten der Deutschen Bank und Postbank",
+   "land": "Deutschland",
    "n": "Norisbank Top-Girokonto",
    "t": "Direktbank (Deutsche Bank)",
    "fee": null,
@@ -163,6 +177,8 @@
   },
   {
    "id": "cons",
+   "cash": "vor Eröffnung prüfen (Preisverzeichnis)",
+   "land": "Deutschland",
    "n": "Consorsbank",
    "t": "Direktbank (BNP Paribas)",
    "fee": 4,
@@ -193,6 +209,9 @@
   },
   {
    "id": "san",
+   "cashOk": 1,
+   "cash": "in Santander-Filialen – Gebühr laut Preisverzeichnis",
+   "land": "Deutschland",
    "n": "Santander BestGiro",
    "t": "Filial-/Direktbank",
    "fee": 0,
@@ -223,6 +242,9 @@
   },
   {
    "id": "com",
+   "cashOk": 1,
+   "cash": "an Commerzbank-Automaten – Gebühr laut Preisverzeichnis",
+   "land": "Deutschland",
    "n": "comdirect Girokonto Aktiv",
    "t": "Direktbank (Commerzbank)",
    "fee": 4.9,
@@ -253,6 +275,9 @@
   },
   {
    "id": "n26",
+   "cashOk": 1,
+   "cash": "im Handel per App (z. B. Rewe, Rossmann) – Gebühr prüfen",
+   "land": "Deutschland",
    "n": "N26 Standard",
    "t": "Neobank",
    "fee": 0,
@@ -283,6 +308,8 @@
   },
   {
    "id": "rev",
+   "cash": "eingeschränkt – vor Eröffnung prüfen",
+   "land": "Litauen (EU)",
    "n": "Revolut Standard",
    "t": "Neobank (Litauen)",
    "fee": 0,
@@ -309,6 +336,107 @@
    "con": [
     "Kein Dispo",
     "Als Gehaltskonto in DE weniger verbreitet"
+   ]
+  },
+  {
+   "id": "bbva",
+   "cash": "keine Angabe – vor Eröffnung prüfen",
+   "land": "Spanien (EU)",
+   "n": "BBVA Girokonto",
+   "t": "Großbank aus Spanien (EU)",
+   "fee": 0,
+   "min": 0,
+   "feeTxt": "0 € ohne Bedingungen",
+   "z": 2.75,
+   "zTxt": "2,75 % mit Gehaltseingang oder 1.500 € Kartenumsatz/Monat, sonst 2,25 % (variabel)",
+   "bis": "",
+   "akt": "Neukunden: 3,75 % Zinsen + 3,75 % Cashback für 6 Monate (max. 90 €)",
+   "karte": "Mastercard Debit gratis",
+   "visa": 0,
+   "kk": "keine",
+   "gc": "keine Girocard",
+   "aus": "0 % Fremdwährung",
+   "dispo": null,
+   "bonus": "bis 90 € Cashback",
+   "r": "sehr gut",
+   "url": "https://www.bbva.de",
+   "kr": "kein Ratenkredit in Deutschland bekannt",
+   "krUrl": "",
+   "pro": [
+    "Dauerhaft kostenlos, hohe Zinsen direkt aufs Girokonto",
+    "Große, etablierte Bank"
+   ],
+   "con": [
+    "Spanische statt deutsche Einlagensicherung",
+    "Kein Dispo, keine Girocard"
+   ]
+  },
+  {
+   "id": "bunq",
+   "cashOk": 1,
+   "cash": "per Barcode aus der App an Zahlstellen im Handel – Gebühr variiert",
+   "land": "Niederlande (EU)",
+   "n": "bunq Free",
+   "t": "Neobank aus den Niederlanden (EU)",
+   "fee": 0,
+   "min": 0,
+   "feeTxt": "Free 0 €, Core 3,99 €/Monat (physische Karte)",
+   "z": 2.01,
+   "zTxt": "2,01 % aufs Guthaben, wöchentlich gutgeschrieben",
+   "bis": "",
+   "akt": "",
+   "karte": "Mastercard Debit (Free: virtuell)",
+   "visa": 0,
+   "kk": "in Bezahltarifen",
+   "gc": "keine Girocard",
+   "aus": "Fremdwährung 1,5 % + 0,5 % (ZeroFX in Bezahltarifen)",
+   "dispo": null,
+   "bonus": "",
+   "r": "gut",
+   "url": "https://www.bunq.com/de",
+   "kr": "kein Dispo",
+   "krUrl": "",
+   "pro": [
+    "Gute Zinsen ohne Bedingungen, deutsche IBAN",
+    "Viele Unterkonten mit eigener IBAN"
+   ],
+   "con": [
+    "Bargeld abheben kostet 2,99 €, Einzahlen nur gegen Gebühr",
+    "Physische Karte erst ab Core (3,99 €)"
+   ]
+  },
+  {
+   "id": "vivid",
+   "cash": "nicht möglich",
+   "land": "Luxemburg (EU)",
+   "n": "Vivid Standard",
+   "t": "Neobank aus Luxemburg (EU)",
+   "fee": 0,
+   "min": 0,
+   "feeTxt": "0 € als Aktivkunde, sonst 3,90 €/Monat",
+   "z": 2,
+   "zCap": 10000,
+   "zTxt": "2,0 % bis 10.000 € (Neukunden 2 Monate 3 %), darüber weniger",
+   "bis": "",
+   "akt": "Neukunden: 3 % für 2 Monate",
+   "karte": "Visa Debit gratis",
+   "visa": 1,
+   "kk": "keine",
+   "gc": "keine Girocard",
+   "aus": "Fremdwährung 1 %",
+   "dispo": null,
+   "bonus": "Cashback-Aktionen",
+   "r": "gut",
+   "url": "https://vivid.money/de-de/",
+   "kr": "kein Dispo",
+   "krUrl": "",
+   "pro": [
+    "Visa-Karte, Zinsen, Unterkonten (Pockets)",
+    "Konto ohne Schufa-Prüfung"
+   ],
+   "con": [
+    "Gratis-Bargeld nur bis 200 €/Monat, Einzahlen geht nicht",
+    "3,90 €/Monat ohne Aktivität, Support nur per Formular"
    ]
   }
  ],
@@ -521,6 +649,21 @@
   },
   "rev": {
    "ue": "SEPA 0 €, Fremdwährung je nach Tarif",
+   "zus": "kein Kredit",
+   "lohn": "–"
+  },
+  "bbva": {
+   "ue": "SEPA + Echtzeit 0 €",
+   "zus": "kein Kredit",
+   "lohn": "–"
+  },
+  "bunq": {
+   "ue": "SEPA + Echtzeit 0 €",
+   "zus": "kein Kredit",
+   "lohn": "–"
+  },
+  "vivid": {
+   "ue": "SEPA + Echtzeit 0 €",
    "zus": "kein Kredit",
    "lohn": "–"
   }

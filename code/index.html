@@ -69,7 +69,7 @@ textarea{font:15px Inter,sans-serif;width:100%;min-height:90px;padding:10px;bord
 <body>
 <header class="band top"><div class="wrap">
 <h1>Welches Gehaltskonto bringt dir am meisten?</h1>
-<p>10 Online-Banken, 14 Kreditkarten, Kredite und Schufa-Check – live gerechnet auf dein Gehalt und Guthaben. Konditionsstand November 2026.</p>
+<p>13 Banken (auch aus dem EU-Ausland), 14 Kreditkarten, Kredite und Schufa-Check – live gerechnet auf dein Gehalt und Guthaben. Konditionsstand November 2026.</p>
 <div class="inputs">
 <div><label for="geh">Gehalt netto / Monat (€)</label><input id="geh" type="number" inputmode="numeric" value="2200" min="0"></div>
 <div><label for="gut">Ø Guthaben (€)</label><input id="gut" type="number" inputmode="numeric" value="10000" min="0"></div>
@@ -79,10 +79,12 @@ textarea{font:15px Inter,sans-serif;width:100%;min-height:90px;padding:10px;bord
 <label class="chip"><input type="checkbox" id="fVisa"> nur Visa-Karte</label>
 <label class="chip"><input type="checkbox" id="fFree"> ohne Mindestgeldeingang</label>
 <label class="chip"><input type="checkbox" id="fDispo"> mit Dispo</label>
+<label class="chip"><input type="checkbox" id="fCash"> Bargeld einzahlen</label>
+<label class="chip"><input type="checkbox" id="fDE"> nur deutsche Banken</label>
 </div>
 </div></header>
 
-<nav class="menu" aria-label="Menü"><div class="scroll mi"><a href="#meinebank">Meine Bank</a><a href="#konten">Konten</a><a href="#karten">Kreditkarten</a><a href="#kredit">Kredit</a><a href="#schufa-antrag">Schufa</a><a href="#ki">KI-Prüfung</a><a href="#bewertung">Bewertung</a><a href="#update">Update</a></div></nav>
+<nav class="menu" aria-label="Menü"><div class="scroll mi"><a href="#meinebank">Meine Bank</a><a href="#konten">Konten</a><a href="#karten">Kreditkarten</a><a href="#kredit">Kredit</a><a href="#schufa-antrag">Schufa</a><a href="#ausland">Ausland &amp; Bargeld</a><a href="#ki">KI-Prüfung</a><a href="#bewertung">Bewertung</a><a href="#update">Update</a></div></nav>
 <section class="band" id="status" style="padding-block:18px;background:var(--tealbg)"><div class="wrap">
 <div style="display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline"><b id="stStand">Daten: Stand 27.11.2026</b><span class="note" id="stAuto">Angebote werden täglich automatisch neu recherchiert.</span></div>
 <ul id="stList" style="margin:8px 0 0"></ul>
@@ -246,6 +248,55 @@ textarea{font:15px Inter,sans-serif;width:100%;min-height:90px;padding:10px;bord
 </div>
 </div></section>
 
+<section class="band" id="ausland" style="border-top:1px solid var(--rule)"><div class="wrap">
+<h2>Bargeld einzahlen</h2>
+<p>Viele Online-Banken nehmen Bargeld nur gegen Gebühr an, Neobanken oft gar nicht. Wer regelmäßig Bargeld bekommt (Trinkgeld, Nebenjob, Geschenke), sollte das bei der Wahl beachten. Tipp: Filter „Bargeld einzahlen“ oben in der Rangliste.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Bank</th><th>Bargeld einzahlen</th><th>Sitz</th></tr></thead><tbody id="cashTab"></tbody></table></div>
+
+<h2 style="margin-top:36px">Banken aus dem EU-Ausland</h2>
+<p>Vivid (Luxemburg), bunq (Niederlande), BBVA (Spanien) und Revolut (Litauen) sitzen im EU-Ausland. Für sie gelten dieselben EU-Regeln gegen Geldwäsche wie für deutsche Banken, und Guthaben sind bis 100.000 € über die Einlagensicherung ihres Landes geschützt.</p>
+<div class="cols">
+<div class="sheet" style="margin-top:12px"><span class="badge b-sg">Vorteile</span><ul>
+<li>Oft höhere Zinsen und weniger Gebühren als bei deutschen Banken</li>
+<li>Meist deutsche IBAN (z. B. bunq, Vivid) – Gehalt und Lastschriften funktionieren normal</li>
+<li>Gute Apps, Unterkonten, günstig im Ausland</li>
+<li>Kontoeröffnung oft ohne Schufa-Prüfung</li></ul></div>
+<div class="sheet" style="margin-top:12px"><span class="badge b-s">Nachteile</span><ul>
+<li>Einlagensicherung des anderen Landes – im Ernstfall Abwicklung über das Ausland</li>
+<li>Meist kein Dispo, keine Girocard, Bargeld einzahlen kaum möglich</li>
+<li>Kundenservice oft nur per Chat oder Formular</li>
+<li>Zinsen gibt es manchmal über Geldmarktfonds statt als Einlage – vorher prüfen</li></ul></div>
+</div>
+
+<h2 style="margin-top:36px">Länder, die bei Geldwäsche oder Steuern nicht mit der EU zusammenarbeiten</h2>
+<p>Die EU führt zwei Listen. Banken in der EU (auch deine) müssen bei Zahlungen mit diesen Ländern genauer prüfen. Ein Konto dort bringt Privatleuten fast nur Nachteile.</p>
+<div class="cols">
+<div class="sheet" style="margin-top:12px">
+<h3>Hohes Geldwäsche-Risiko (EU-Liste)</h3>
+<p>Länder mit Mängeln bei der Geldwäsche-Bekämpfung. 2026 neu aufgenommen: <b>Russland, Bolivien, Britische Jungferninseln</b>. Gestrichen: Burkina Faso, Mali, Mosambik, Nigeria, Südafrika, Tansania. Dazu gehören u. a. auch die von der FATF besonders gelisteten Länder (z. B. Iran, Nordkorea, Myanmar).</p>
+<a class="btn alt" href="https://finance.ec.europa.eu/financial-crime/anti-money-laundering-and-countering-financing-terrorism-international-level_en" target="_blank" rel="noopener">EU-Kommission: Geldwäsche ↗</a>
+</div>
+<div class="sheet" style="margin-top:12px">
+<h3>Steuerlich nicht kooperativ („EU-Blacklist“)</h3>
+<p>Stand Oktober 2026 (8 Gebiete): <b>Amerikanisch-Samoa, Anguilla, Guam, Palau, Russland, Turks- und Caicosinseln, Amerikanische Jungferninseln, Vanuatu</b>. Panama und Vietnam wurden im Oktober 2026 gestrichen, stehen aber weiter unter Beobachtung.</p>
+<a class="btn alt" href="https://www.consilium.europa.eu/de/policies/eu-list-of-non-cooperative-jurisdictions/" target="_blank" rel="noopener">EU-Rat: aktuelle Liste ↗</a>
+</div>
+</div>
+<div class="cols">
+<div class="sheet" style="margin-top:12px"><span class="badge b-g">Angebliche Vorteile</span><ul>
+<li>Teils hohe Zinsversprechen</li>
+<li>Weniger Fragen bei der Kontoeröffnung</li>
+<li>Kein automatischer Datenaustausch mit dem deutschen Finanzamt – das schützt aber nicht: Einkünfte sind trotzdem in Deutschland steuerpflichtig</li></ul></div>
+<div class="sheet" style="margin-top:12px"><span class="badge b-s">Nachteile und Risiken</span><ul>
+<li>Keine EU-Einlagensicherung – bei Pleite oder Betrug ist das Geld oft weg</li>
+<li>Überweisungen werden verschärft geprüft, verzögert oder abgelehnt; deine deutsche Bank kann Fragen stellen oder das Konto kündigen</li>
+<li>Sanktionen (z. B. Russland) können Zahlungen ganz verbieten</li>
+<li>Zahlungen ins oder aus dem Ausland über 12.500 € müssen der Bundesbank gemeldet werden (Außenwirtschaftsverordnung)</li>
+<li>Viele Betrugsangebote („Offshore-Konto mit 10 % Zinsen“) – Finger weg</li></ul></div>
+</div>
+<p class="note">Keine Rechts- oder Steuerberatung. Ein Konto im Ausland ist erlaubt, Kapitalerträge müssen aber in der Steuererklärung angegeben werden. Im Zweifel Steuerberatung oder Verbraucherzentrale fragen.</p>
+</div></section>
+
 <section class="band ai" id="ki"><div class="wrap">
 <h2>KI prüft den Vergleich</h2>
 <p>Claude prüft alle Daten und Bewertungen auf Widersprüche, markiert was veraltet sein könnte und empfiehlt das passende Konto für dein Gehalt und Guthaben. Die KI hat keinen Live-Zugriff auf Bankseiten – Konditionen vor Abschluss immer auf der Bankseite bestätigen.</p>
@@ -289,16 +340,19 @@ textarea{font:15px Inter,sans-serif;width:100%;min-height:90px;padding:10px;bord
 <script>
 {
 let B=[
-{id:"tr",n:"Trade Republic",t:"Neobank/Broker",fee:0,min:0,feeTxt:"0 € ohne Bedingungen",z:2.25,zTxt:"2,25 % aufs Girokonto, unbegrenzt (an EZB-Zins gekoppelt)",akt:"",karte:"Visa Debit (virtuell gratis, physisch 5 € einmalig)",visa:1,kk:"keine echte Kreditkarte",gc:"keine Girocard",aus:"0 % Fremdwährung",dispo:null,bonus:"Saveback/Round-up mit Depot",r:"sehr gut",url:"https://traderepublic.com/de-de",kr:"kein Ratenkredit, kein Dispo",krUrl:"",pro:["Höchster Dauerzins ohne Bedingungen","Konto + Depot in einer App"],con:["Kein Dispo, kein klassischer Support","Teil des Guthabens ggf. in Geldmarktfonds statt Einlagensicherung – Verbraucherzentrale hat geklagt"]},
-{id:"c24",n:"C24 Smartkonto",t:"Direktbank (CHECK24)",fee:0,min:0,feeTxt:"0 € ohne Bedingungen",z:1.0,zTxt:"1,00 % auf Girokonto und Pockets (seit 01.11.2026)",akt:"",karte:"Mastercard Debit (keine Visa)",visa:0,kk:"Mastercard in Plus/Max",gc:"Girocard gratis",aus:"0 % Fremdwährung",dispo:"ja",bonus:"bis 75 € Wechselbonus",r:"sehr gut",url:"https://c24.de",kr:"Ratenkredit-Vergleich über CHECK24 (Vermittler)",krUrl:"https://www.check24.de/kredit/ratenkredit/",pro:["Bedingungslos kostenlos inkl. Girocard","Zinsen direkt aufs Girokonto, 4 Unterkonten mit IBAN"],con:["Mastercard statt Visa","Zins deutlich unter Trade Republic"]},
-{id:"dkb",n:"DKB Girokonto",t:"Direktbank",fee:null,min:700,feeTxt:"0 € ab 700 € Geldeingang (Aktivkunde)",z:1.0,zTxt:"1,00 % auf separatem Tagesgeldkonto",akt:"Bonus bis 200 € (Giro + Tagesgeld, Fristen beachten)",karte:"Visa Debit gratis",visa:1,kk:"Visa Kreditkarte 2,49 €/Monat",gc:"Girocard 0,99 €/Monat",aus:"0 % Fremdwährung, weltweit gratis abheben (Aktivkunde)",dispo:"ja",bonus:"bis 200 €",r:"gut",url:"https://www.dkb.de/privatkunden/dkb_cash/",kr:"Ratenkredit (bonitätsabhängig) – in Vergleichen oft vorn",krUrl:"https://www.dkb.de",pro:["Top für Reisen: weltweit kostenlos abheben","Echte Visa-Kreditkarte optional"],con:["Nur mit Gehaltseingang ab 700 € kostenlos","Tagesgeld nur 1 %"]},
-{id:"ing",n:"ING Girokonto",t:"Direktbank",fee:4.9,min:1000,feeTxt:"0 € ab 1.000 € Geldeingang oder unter 28, sonst 4,90 €",z:0,zTxt:"keine Zinsen aufs Girokonto",bis:"2026-11-30",akt:"Black Weeks bis 30.11.2026: 200 € Bonus + 4 % Tagesgeld für 4 Monate (Neukunden)",karte:"Visa Debit gratis",visa:1,kk:"keine",gc:"Girocard 1,49 €/Monat",aus:"2,2 % außerhalb Euro",dispo:"9,14 %",bonus:"200 € (bis 30.11.)",r:"gut",url:"https://www.ing.de/girokonto/",kr:"Ratenkredit – laut Verivox oft günstig bei höheren Summen",krUrl:"https://www.ing.de/kredite/",pro:["Beliebteste Bank (€uro 05/2026), großes Automatennetz","Starke Neukundenaktion bis 30.11."],con:["Hoher Mindestgeldeingang 1.000 €","2,2 % Gebühr in Fremdwährung"]},
-{id:"nor",n:"Norisbank Top-Girokonto",t:"Direktbank (Deutsche Bank)",fee:null,min:500,feeTxt:"0 € ab 500 € Geldeingang oder unter 30",z:0.75,zTxt:"Tagesgeld regulär 0,75 %",bis:"2026-11-30",akt:"4,00 % Tagesgeld für Neukunden (bis Ende Dez. 2026) + 120 € Wechselprämie bis 30.11.2026",karte:"Mastercard Kreditkarte + Girocard gratis",visa:0,kk:"Mastercard gratis",gc:"Girocard gratis",aus:"0 % Fremdwährung, weltweit ab 50 € gratis abheben",dispo:"10,75 %",bonus:"120 € (bis 30.11.)",r:"sehr gut",url:"https://www.norisbank.de",kr:"Ratenkredit (bonitätsabhängig)",krUrl:"https://www.norisbank.de",pro:["Testsieger-Konto (Finanztip, €uro 2026)","Echte Kreditkarte + Girocard kostenlos"],con:["Mastercard statt Visa","Aktionszins nur befristet, danach 0,75 %"]},
-{id:"cons",n:"Consorsbank",t:"Direktbank (BNP Paribas)",fee:4,min:700,feeTxt:"0 € ab 700 € Geldeingang, sonst 4 €",z:0,zTxt:"keine Zinsen aufs Girokonto",akt:"Tagesgeld-Aktionen wechseln",karte:"Visa Debit + Girocard gratis",visa:1,kk:"optional",gc:"Girocard gratis",aus:"weltweit gratis abheben",dispo:"9,4 %",bonus:"",r:"gut",url:"https://www.consorsbank.de",kr:"Ratenkredit (bonitätsabhängig)",krUrl:"https://www.consorsbank.de",pro:["Visa + Girocard beide kostenlos","Weltweit gratis Bargeld"],con:["Keine Girokonto-Zinsen","Gebühr unter 700 € Eingang"]},
-{id:"san",n:"Santander BestGiro",t:"Filial-/Direktbank",fee:0,min:0,feeTxt:"0 € ohne Bedingungen",z:0,zTxt:"keine Zinsen aufs Girokonto",akt:"",karte:"Visa Debit gratis",visa:1,kk:"Visa-Karten ohne Gebühr",gc:"Girocard 12 €/Jahr",aus:"lt. Preisverzeichnis",dispo:"ja",bonus:"bis 250 € Neukundenbonus",r:"gut",url:"https://www.santander.de",kr:"Ratenkredit – Santander ist großer Kreditanbieter",krUrl:"https://www.santander.de",pro:["Kostenlos ohne Geldeingang","Hoher Neukundenbonus"],con:["Keine Zinsen","Girocard kostet extra"]},
-{id:"com",n:"comdirect Girokonto Aktiv",t:"Direktbank (Commerzbank)",fee:4.9,min:700,feeTxt:"0 € ab 700 € Geldeingang oder 3× Apple/Google Pay, sonst 4,90 €",z:0,zTxt:"keine Zinsen aufs Girokonto",akt:"",karte:"Visa Debit gratis",visa:1,kk:"Visa Kreditkarte 1,90 €/Monat",gc:"Girocard 1 €/Monat",aus:"0 % in Fremdwährung mit Visa",dispo:"9,20 %",bonus:"bis 150 € (Aktionen wechseln)",r:"gut",url:"https://www.comdirect.de/konto/",kr:"Kredit über Commerzbank-Gruppe – auf Bankseite prüfen",krUrl:"https://www.comdirect.de",pro:["Kostenlos auch durch 3 Handy-Zahlungen","Echte Visa-Kreditkarte günstig"],con:["Keine Zinsen","Gebühren ohne Aktivität"]},
-{id:"n26",n:"N26 Standard",t:"Neobank",fee:0,min:0,feeTxt:"0 € ohne Bedingungen",z:0,zTxt:"Tagesgeld-Zins (2 %) nur im Metal-Konto",akt:"",karte:"Mastercard Debit (virtuell)",visa:0,kk:"nur in Bezahlmodellen",gc:"keine Girocard",aus:"lt. Preisverzeichnis",dispo:"ja (bonitätsabhängig)",bonus:"",r:"schlecht",url:"https://n26.com/de-de",kr:"N26 Credit (Ratenkredit in der App)",krUrl:"https://n26.com/de-de",pro:["Sehr gute App","Deutsche Einlagensicherung"],con:["Für Zinsen im Gratis-Konto ungeeignet","Keine Visa, nur virtuelle Karte gratis"]},
-{id:"rev",n:"Revolut Standard",t:"Neobank (Litauen)",fee:0,min:0,feeTxt:"0 € ohne Bedingungen",z:0,zTxt:"Zinsen nur im Sparbereich",akt:"4,25 % Aktionszins für Neukunden (seit 18.08.2026)",karte:"Visa oder Mastercard Debit",visa:1,kk:"keine",gc:"keine Girocard",aus:"gute Wechselkurse, Limits im Gratis-Tarif",dispo:null,bonus:"",r:"gut",url:"https://www.revolut.com/de-DE/",kr:"kein Dispo",krUrl:"",pro:["Stark für Reisen und Fremdwährungen","Konto ohne Schufa"],con:["Kein Dispo","Als Gehaltskonto in DE weniger verbreitet"]}
+{id:"tr",cash:"keine Einzahlung möglich",land:"Deutschland (Zweigniederlassung)",n:"Trade Republic",t:"Neobank/Broker",fee:0,min:0,feeTxt:"0 € ohne Bedingungen",z:2.25,zTxt:"2,25 % aufs Girokonto, unbegrenzt (an EZB-Zins gekoppelt)",akt:"",karte:"Visa Debit (virtuell gratis, physisch 5 € einmalig)",visa:1,kk:"keine echte Kreditkarte",gc:"keine Girocard",aus:"0 % Fremdwährung",dispo:null,bonus:"Saveback/Round-up mit Depot",r:"sehr gut",url:"https://traderepublic.com/de-de",kr:"kein Ratenkredit, kein Dispo",krUrl:"",pro:["Höchster Dauerzins ohne Bedingungen","Konto + Depot in einer App"],con:["Kein Dispo, kein klassischer Support","Teil des Guthabens ggf. in Geldmarktfonds statt Einlagensicherung – Verbraucherzentrale hat geklagt"]},
+{id:"c24",cashOk:1,cash:"über ReiseBank – Gebühr laut Preisverzeichnis",land:"Deutschland",n:"C24 Smartkonto",t:"Direktbank (CHECK24)",fee:0,min:0,feeTxt:"0 € ohne Bedingungen",z:1.0,zTxt:"1,00 % auf Girokonto und Pockets (seit 01.11.2026)",akt:"",karte:"Mastercard Debit (keine Visa)",visa:0,kk:"Mastercard in Plus/Max",gc:"Girocard gratis",aus:"0 % Fremdwährung",dispo:"ja",bonus:"bis 75 € Wechselbonus",r:"sehr gut",url:"https://c24.de",kr:"Ratenkredit-Vergleich über CHECK24 (Vermittler)",krUrl:"https://www.check24.de/kredit/ratenkredit/",pro:["Bedingungslos kostenlos inkl. Girocard","Zinsen direkt aufs Girokonto, 4 Unterkonten mit IBAN"],con:["Mastercard statt Visa","Zins deutlich unter Trade Republic"]},
+{id:"dkb",cashOk:1,cash:"„Cash im Shop“ im Handel per App: 1,5 % (50–999,99 €/Tag); DKB-Automat 1,5 % (min. 2,50 €, max. 15 €)",land:"Deutschland",n:"DKB Girokonto",t:"Direktbank",fee:null,min:700,feeTxt:"0 € ab 700 € Geldeingang (Aktivkunde)",z:1.0,zTxt:"1,00 % auf separatem Tagesgeldkonto",akt:"Bonus bis 200 € (Giro + Tagesgeld, Fristen beachten)",karte:"Visa Debit gratis",visa:1,kk:"Visa Kreditkarte 2,49 €/Monat",gc:"Girocard 0,99 €/Monat",aus:"0 % Fremdwährung, weltweit gratis abheben (Aktivkunde)",dispo:"ja",bonus:"bis 200 €",r:"gut",url:"https://www.dkb.de/privatkunden/dkb_cash/",kr:"Ratenkredit (bonitätsabhängig) – in Vergleichen oft vorn",krUrl:"https://www.dkb.de",pro:["Top für Reisen: weltweit kostenlos abheben","Echte Visa-Kreditkarte optional"],con:["Nur mit Gehaltseingang ab 700 € kostenlos","Tagesgeld nur 1 %"]},
+{id:"ing",cashOk:1,cash:"ING-Automaten: 1 % (min. 2,50 €, max. 7,50 €); im Handel per App 1,5 %",land:"Deutschland",n:"ING Girokonto",t:"Direktbank",fee:4.9,min:1000,feeTxt:"0 € ab 1.000 € Geldeingang oder unter 28, sonst 4,90 €",z:0,zTxt:"keine Zinsen aufs Girokonto",bis:"2026-11-30",akt:"Black Weeks bis 30.11.2026: 200 € Bonus + 4 % Tagesgeld für 4 Monate (Neukunden)",karte:"Visa Debit gratis",visa:1,kk:"keine",gc:"Girocard 1,49 €/Monat",aus:"2,2 % außerhalb Euro",dispo:"9,14 %",bonus:"200 € (bis 30.11.)",r:"gut",url:"https://www.ing.de/girokonto/",kr:"Ratenkredit – laut Verivox oft günstig bei höheren Summen",krUrl:"https://www.ing.de/kredite/",pro:["Beliebteste Bank (€uro 05/2026), großes Automatennetz","Starke Neukundenaktion bis 30.11."],con:["Hoher Mindestgeldeingang 1.000 €","2,2 % Gebühr in Fremdwährung"]},
+{id:"nor",cashOk:1,cash:"kostenlos an Automaten der Deutschen Bank und Postbank",land:"Deutschland",n:"Norisbank Top-Girokonto",t:"Direktbank (Deutsche Bank)",fee:null,min:500,feeTxt:"0 € ab 500 € Geldeingang oder unter 30",z:0.75,zTxt:"Tagesgeld regulär 0,75 %",bis:"2026-11-30",akt:"4,00 % Tagesgeld für Neukunden (bis Ende Dez. 2026) + 120 € Wechselprämie bis 30.11.2026",karte:"Mastercard Kreditkarte + Girocard gratis",visa:0,kk:"Mastercard gratis",gc:"Girocard gratis",aus:"0 % Fremdwährung, weltweit ab 50 € gratis abheben",dispo:"10,75 %",bonus:"120 € (bis 30.11.)",r:"sehr gut",url:"https://www.norisbank.de",kr:"Ratenkredit (bonitätsabhängig)",krUrl:"https://www.norisbank.de",pro:["Testsieger-Konto (Finanztip, €uro 2026)","Echte Kreditkarte + Girocard kostenlos"],con:["Mastercard statt Visa","Aktionszins nur befristet, danach 0,75 %"]},
+{id:"cons",cash:"vor Eröffnung prüfen (Preisverzeichnis)",land:"Deutschland",n:"Consorsbank",t:"Direktbank (BNP Paribas)",fee:4,min:700,feeTxt:"0 € ab 700 € Geldeingang, sonst 4 €",z:0,zTxt:"keine Zinsen aufs Girokonto",akt:"Tagesgeld-Aktionen wechseln",karte:"Visa Debit + Girocard gratis",visa:1,kk:"optional",gc:"Girocard gratis",aus:"weltweit gratis abheben",dispo:"9,4 %",bonus:"",r:"gut",url:"https://www.consorsbank.de",kr:"Ratenkredit (bonitätsabhängig)",krUrl:"https://www.consorsbank.de",pro:["Visa + Girocard beide kostenlos","Weltweit gratis Bargeld"],con:["Keine Girokonto-Zinsen","Gebühr unter 700 € Eingang"]},
+{id:"san",cashOk:1,cash:"in Santander-Filialen – Gebühr laut Preisverzeichnis",land:"Deutschland",n:"Santander BestGiro",t:"Filial-/Direktbank",fee:0,min:0,feeTxt:"0 € ohne Bedingungen",z:0,zTxt:"keine Zinsen aufs Girokonto",akt:"",karte:"Visa Debit gratis",visa:1,kk:"Visa-Karten ohne Gebühr",gc:"Girocard 12 €/Jahr",aus:"lt. Preisverzeichnis",dispo:"ja",bonus:"bis 250 € Neukundenbonus",r:"gut",url:"https://www.santander.de",kr:"Ratenkredit – Santander ist großer Kreditanbieter",krUrl:"https://www.santander.de",pro:["Kostenlos ohne Geldeingang","Hoher Neukundenbonus"],con:["Keine Zinsen","Girocard kostet extra"]},
+{id:"com",cashOk:1,cash:"an Commerzbank-Automaten – Gebühr laut Preisverzeichnis",land:"Deutschland",n:"comdirect Girokonto Aktiv",t:"Direktbank (Commerzbank)",fee:4.9,min:700,feeTxt:"0 € ab 700 € Geldeingang oder 3× Apple/Google Pay, sonst 4,90 €",z:0,zTxt:"keine Zinsen aufs Girokonto",akt:"",karte:"Visa Debit gratis",visa:1,kk:"Visa Kreditkarte 1,90 €/Monat",gc:"Girocard 1 €/Monat",aus:"0 % in Fremdwährung mit Visa",dispo:"9,20 %",bonus:"bis 150 € (Aktionen wechseln)",r:"gut",url:"https://www.comdirect.de/konto/",kr:"Kredit über Commerzbank-Gruppe – auf Bankseite prüfen",krUrl:"https://www.comdirect.de",pro:["Kostenlos auch durch 3 Handy-Zahlungen","Echte Visa-Kreditkarte günstig"],con:["Keine Zinsen","Gebühren ohne Aktivität"]},
+{id:"n26",cashOk:1,cash:"im Handel per App (z. B. Rewe, Rossmann) – Gebühr prüfen",land:"Deutschland",n:"N26 Standard",t:"Neobank",fee:0,min:0,feeTxt:"0 € ohne Bedingungen",z:0,zTxt:"Tagesgeld-Zins (2 %) nur im Metal-Konto",akt:"",karte:"Mastercard Debit (virtuell)",visa:0,kk:"nur in Bezahlmodellen",gc:"keine Girocard",aus:"lt. Preisverzeichnis",dispo:"ja (bonitätsabhängig)",bonus:"",r:"schlecht",url:"https://n26.com/de-de",kr:"N26 Credit (Ratenkredit in der App)",krUrl:"https://n26.com/de-de",pro:["Sehr gute App","Deutsche Einlagensicherung"],con:["Für Zinsen im Gratis-Konto ungeeignet","Keine Visa, nur virtuelle Karte gratis"]},
+{id:"rev",cash:"eingeschränkt – vor Eröffnung prüfen",land:"Litauen (EU)",n:"Revolut Standard",t:"Neobank (Litauen)",fee:0,min:0,feeTxt:"0 € ohne Bedingungen",z:0,zTxt:"Zinsen nur im Sparbereich",akt:"4,25 % Aktionszins für Neukunden (seit 18.08.2026)",karte:"Visa oder Mastercard Debit",visa:1,kk:"keine",gc:"keine Girocard",aus:"gute Wechselkurse, Limits im Gratis-Tarif",dispo:null,bonus:"",r:"gut",url:"https://www.revolut.com/de-DE/",kr:"kein Dispo",krUrl:"",pro:["Stark für Reisen und Fremdwährungen","Konto ohne Schufa"],con:["Kein Dispo","Als Gehaltskonto in DE weniger verbreitet"]},
+{id:"bbva",cash:"keine Angabe – vor Eröffnung prüfen",land:"Spanien (EU)",n:"BBVA Girokonto",t:"Großbank aus Spanien (EU)",fee:0,min:0,feeTxt:"0 € ohne Bedingungen",z:2.75,zTxt:"2,75 % mit Gehaltseingang oder 1.500 € Kartenumsatz/Monat, sonst 2,25 % (variabel)",bis:"",akt:"Neukunden: 3,75 % Zinsen + 3,75 % Cashback für 6 Monate (max. 90 €)",karte:"Mastercard Debit gratis",visa:0,kk:"keine",gc:"keine Girocard",aus:"0 % Fremdwährung",dispo:null,bonus:"bis 90 € Cashback",r:"sehr gut",url:"https://www.bbva.de",kr:"kein Ratenkredit in Deutschland bekannt",krUrl:"",pro:["Dauerhaft kostenlos, hohe Zinsen direkt aufs Girokonto","Große, etablierte Bank"],con:["Spanische statt deutsche Einlagensicherung","Kein Dispo, keine Girocard"]},
+{id:"bunq",cashOk:1,cash:"per Barcode aus der App an Zahlstellen im Handel – Gebühr variiert",land:"Niederlande (EU)",n:"bunq Free",t:"Neobank aus den Niederlanden (EU)",fee:0,min:0,feeTxt:"Free 0 €, Core 3,99 €/Monat (physische Karte)",z:2.01,zTxt:"2,01 % aufs Guthaben, wöchentlich gutgeschrieben",bis:"",akt:"",karte:"Mastercard Debit (Free: virtuell)",visa:0,kk:"in Bezahltarifen",gc:"keine Girocard",aus:"Fremdwährung 1,5 % + 0,5 % (ZeroFX in Bezahltarifen)",dispo:null,bonus:"",r:"gut",url:"https://www.bunq.com/de",kr:"kein Dispo",krUrl:"",pro:["Gute Zinsen ohne Bedingungen, deutsche IBAN","Viele Unterkonten mit eigener IBAN"],con:["Bargeld abheben kostet 2,99 €, Einzahlen nur gegen Gebühr","Physische Karte erst ab Core (3,99 €)"]},
+{id:"vivid",cash:"nicht möglich",land:"Luxemburg (EU)",n:"Vivid Standard",t:"Neobank aus Luxemburg (EU)",fee:0,min:0,feeTxt:"0 € als Aktivkunde, sonst 3,90 €/Monat",z:2.0,zCap:10000,zTxt:"2,0 % bis 10.000 € (Neukunden 2 Monate 3 %), darüber weniger",bis:"",akt:"Neukunden: 3 % für 2 Monate",karte:"Visa Debit gratis",visa:1,kk:"keine",gc:"keine Girocard",aus:"Fremdwährung 1 %",dispo:null,bonus:"Cashback-Aktionen",r:"gut",url:"https://vivid.money/de-de/",kr:"kein Dispo",krUrl:"",pro:["Visa-Karte, Zinsen, Unterkonten (Pockets)","Konto ohne Schufa-Prüfung"],con:["Gratis-Bargeld nur bis 200 €/Monat, Einzahlen geht nicht","3,90 €/Monat ohne Aktivität, Support nur per Formular"]}
 ];
 const UE0="SEPA + Echtzeit online 0 €";
 let KX={
@@ -311,7 +365,10 @@ cons:{ue:UE0,zus:"mittel",lohn:"mittel – Angebot vergleichen"},
 san:{ue:UE0,zus:"eher leicht – großer Konsumkredit-Anbieter",lohn:"mittel – Zusage leichter, Zins oft höher"},
 com:{ue:UE0,zus:"mittel – Commerzbank-Gruppe",lohn:"auf Bankseite prüfen"},
 n26:{ue:"SEPA + Echtzeit in der App 0 €",zus:"mittel – nur für N26-Kunden mit Kontohistorie",lohn:"mittel – schnell in der App, Zins prüfen"},
-rev:{ue:"SEPA 0 €, Fremdwährung je nach Tarif",zus:"kein Kredit",lohn:"–"}};
+rev:{ue:"SEPA 0 €, Fremdwährung je nach Tarif",zus:"kein Kredit",lohn:"–"},
+bbva:{ue:"SEPA + Echtzeit 0 €",zus:"kein Kredit",lohn:"–"},
+bunq:{ue:"SEPA + Echtzeit 0 €",zus:"kein Kredit",lohn:"–"},
+vivid:{ue:"SEPA + Echtzeit 0 €",zus:"kein Kredit",lohn:"–"}};
 let K=[
 {n:"Bank Norwegian Visa",netz:"Visa",art:"Revolving",fee:0,fx:"0 %",bar:"0 € weltweit",hint:"Volle Abbuchung nur über Drittanbieter-Lastschrift; Teilzahlung teuer",r:"sehr gut",url:"https://www.banknorwegian.de"},
 {n:"easybank Visa (früher Barclays)",netz:"Visa",art:"Revolving",fee:0,fx:"0 %",bar:"0 € weltweit (in Euro ab 50 €)",hint:"Teilzahlung 20,02 % Sollzins (21,96 % eff.)",r:"sehr gut",url:"https://www.easybank.de"},
@@ -327,16 +384,16 @@ let K=[
 {n:"Consorsbank Visa Gold",netz:"Visa",art:"Charge",fee:108,feeT:"108 €/Jahr",fx:"0 %",bar:"0 €",hint:"nur für Vielreisende mit Versicherungsbedarf",r:"schlecht",url:"https://www.consorsbank.de"},
 {n:"Payback Visa",netz:"Visa",art:"Revolving",fee:29,feeT:"29 €/Jahr",fx:"0 %",bar:"2 % (min. 5 €)",hint:"lohnt nur für fleißige Payback-Sammler",r:"schlecht",url:"https://www.payback.de"},
 {n:"C24 Mastercard Debit",netz:"Mastercard",art:"Debit",fee:0,fx:"0 %",bar:"4× im Monat gratis, danach 2 €",hint:"zum C24 Smartkonto",r:"gut",url:"https://c24.de"}];
-const APPV="1.4";let OB={id:"",name:"",fee:0,kart:0,z:0,dispo:"",real:""};
-let M={ratenkreditEff:8.99,besichertEff:5.47,schufaBonitaetsauskunft:"ca. 29,95 € einmalig"},STAND="2026-11-27",AVG={};
+const APPV="1.5";let OB={id:"",name:"",fee:0,kart:0,z:0,dispo:"",real:""};
+let M={ratenkreditEff:8.99,besichertEff:5.47,schufaBonitaetsauskunft:"ca. 29,95 € einmalig"},STAND="2026-12-01",AVG={};
 const RK={"sehr gut":3,"gut":2,"schlecht":1},cls={"sehr gut":"b-sg","gut":"b-g","schlecht":"b-s"};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const eur=v=>v.toLocaleString("de-DE",{style:"currency",currency:"EUR",maximumFractionDigits:0});
 let sel=null;
-function calc(b){const g=+$("geh").value||0,gu=+$("gut").value||0;const pays=b.min&&g<b.min;const kosten=pays?(b.fee==null?null:b.fee*12):0;const zins=gu*b.z/100;return{zins,kosten,pays,ertrag:zins-(kosten||0)}}
+function calc(b){const g=+$("geh").value||0,gu=+$("gut").value||0;const pays=b.min&&g<b.min;const kosten=pays?(b.fee==null?null:b.fee*12):0;const zins=Math.min(gu,b.zCap||Infinity)*b.z/100;return{zins,kosten,pays,ertrag:zins-(kosten||0)}}
 function render(){
- let L=B.filter(b=>(!$("fVisa").checked||b.visa)&&(!$("fFree").checked||!b.min)&&(!$("fDispo").checked||b.dispo));
+ let L=B.filter(b=>(!$("fVisa").checked||b.visa)&&(!$("fFree").checked||!b.min)&&(!$("fDispo").checked||b.dispo)&&(!$("fCash").checked||b.cashOk)&&(!$("fDE").checked||/^Deutschland/.test(b.land||"")));
  const s=$("sort").value;
  L.sort((a,b)=>{const A=calc(a),C=calc(b);if(s=="rating")return RK[b.r]-RK[a.r]||C.ertrag-A.ertrag;if(s=="kosten")return (A.kosten??99)-(C.kosten??99)||C.ertrag-A.ertrag;return C.ertrag-A.ertrag||RK[b.r]-RK[a.r]});
  const mx=Math.max(...B.map(b=>b.z),0.01);
@@ -344,12 +401,13 @@ function render(){
  $("list").innerHTML=(OBid=="custom"?customRow():"")+'<div class="row head"><div>Bank</div><div>Dauerzins</div><div class="num">Ertrag/Jahr</div><div>Urteil</div></div>'+(L.length?L.map(b=>{const c=calc(b);const k=c.pays?(c.kosten==null?"Gebühr fällig":"−"+eur(c.kosten)+" Gebühr"):"kostenlos";return `<div class="row${b.id==OBid?" mine":""}" data-id="${b.id}" tabindex="0" role="button" aria-label="${esc(b.n)} Details"><div><div class="nm">${esc(b.n)}${b.id==OBid?'<span class="mytag">Deine Bank</span>':""}</div><div class="sub">${esc(b.karte)}${expTag(b)}${starTag(b.id)}</div></div><div><div class="bar"><i style="width:${b.z/mx*100}%"></i></div><div class="sub">${b.z.toLocaleString("de-DE")} % · ${esc(k)}</div></div><div class="num">${c.kosten==null&&c.pays?"?":eur(c.ertrag)}</div><div><span class="badge ${cls[b.r]}">${b.r}</span></div></div>`}).join(""):'<p class="note">Kein Konto passt zu diesen Filtern.</p>');
  if(sel)showDetail(sel,false);
  obSummary(L);
+ $("cashTab").innerHTML=B.map(b=>`<tr><td><b>${esc(b.n)}</b></td><td>${esc(b.cash||"prüfen")}</td><td>${esc(b.land||"–")}</td></tr>`).join("");
 }
 function showDetail(id,scroll=true){
  const b=B.find(x=>x.id==id);if(!b)return;sel=id;const c=calc(b);
  const kv=(k,v)=>`<div class="kv"><span>${k}</span><b>${esc(v)}</b></div>`;
  $("detail").innerHTML=`<div class="sheet"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><h3>${esc(b.n)}</h3><span class="badge ${cls[b.r]}">${b.r}</span></div><div class="sub">${esc(b.t)}</div>
- <div class="grid2">${kv("Kontoführung",b.feeTxt)}${kv("Zinsen",b.zTxt)}${kv("Debitkarte",b.karte)}${kv("Kreditkarte",b.kk)}${kv("Girocard",b.gc)}${kv("Ausland",b.aus)}${kv("Dispo",b.dispo??"kein Dispo")}${kv("Überweisung",(KX[b.id]||{}).ue||"–")}${kv("Kreditzusage",(KX[b.id]||{}).zus||"–")}${kv("Bonus",b.bonus||"–")}${kv("Für dich / Jahr",c.pays&&c.kosten==null?"Gebühr fällig – Gehalt unter "+b.min+" €":eur(c.ertrag))}</div>
+ <div class="grid2">${kv("Kontoführung",b.feeTxt)}${kv("Zinsen",b.zTxt)}${kv("Debitkarte",b.karte)}${kv("Kreditkarte",b.kk)}${kv("Girocard",b.gc)}${kv("Ausland",b.aus)}${kv("Dispo",b.dispo??"kein Dispo")}${kv("Bargeld einzahlen",b.cash||"prüfen")}${kv("Sitz / Einlagensicherung",(b.land||"–")+" – bis 100.000 €")}${kv("Überweisung",(KX[b.id]||{}).ue||"–")}${kv("Kreditzusage",(KX[b.id]||{}).zus||"–")}${kv("Bonus",b.bonus||"–")}${kv("Für dich / Jahr",c.pays&&c.kosten==null?"Gebühr fällig – Gehalt unter "+b.min+" €":eur(c.ertrag))}</div>
  ${b.akt?`<p><b>Aktion:</b> ${esc(b.akt)}${expTag(b)}</p>`:""}
  <div class="grid2"><div><b>Stark</b><ul>${b.pro.map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div><div><b>Schwach</b><ul>${b.con.map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div></div>
  <p><b>Kredit:</b> ${esc(b.kr)}</p>
@@ -360,7 +418,7 @@ function showDetail(id,scroll=true){
 }
 $("list").addEventListener("click",e=>{const r=e.target.closest(".row[data-id]");if(r)showDetail(r.dataset.id)});
 $("list").addEventListener("keydown",e=>{const r=e.target.closest(".row[data-id]");if(r&&(e.key=="Enter"||e.key==" ")){e.preventDefault();showDetail(r.dataset.id)}});
-["geh","gut","sort","fVisa","fFree","fDispo"].forEach(i=>$(i).addEventListener("input",()=>{render();save()}));
+["geh","gut","sort","fVisa","fFree","fDispo","fCash","fDE"].forEach(i=>$(i).addEventListener("input",()=>{render();save()}));
 function save(){try{localStorage.setItem("gkv",JSON.stringify({g:$("geh").value,u:$("gut").value}))}catch(e){}}
 try{const s=JSON.parse(localStorage.getItem("gkv")||"null");if(s){$("geh").value=s.g;$("gut").value=s.u}}catch(e){}
 function rate(){const P=+$("kb").value||0,n=+$("kl").value||1,eff=(+$("kz").value||0)/100;const i=Math.pow(1+eff,1/12)-1;const m=i?P*i/(1-Math.pow(1+i,-n)):P/n;$("rate").textContent=eur(Math.round(m));$("rateInfo").textContent="Zinskosten gesamt ca. "+eur(Math.round(m*n-P))}
@@ -454,7 +512,7 @@ function status(){
  $("stList").innerHTML=items.map(t=>`<li>${esc(t)}</li>`).join("")||"<li>Keine abgelaufenen Aktionen.</li>";
  $("uStand").textContent=fmtD(STAND);$("uApp").textContent=APPV;$("schufaPreis").textContent=M.schufaBonitaetsauskunft||"ca. 29,95 € einmalig";
 }
-const LOG=["1.4 – Meine Bank im Vergleich, Kontoauszüge und Jahresabschluss per KI analysieren","1.3 – Menü, Update-Funktion, Bewertungen, Schufa-Antrag, tägliche Prüfung, Ablauf-Hinweise","1.2 – Kreditkarten, Kredit-Bewertung, Zinsen erklärt, Haushaltsrechner, Schufa-Auswertung","1.1 – Erste Version: Gehaltskonten mit Zinsen und KI-Prüfung"];
+const LOG=["1.5 – Vivid, bunq, BBVA im Vergleich; Bargeld einzahlen; Ausland & Geldwäsche-Listen","1.4 – Meine Bank im Vergleich, Kontoauszüge und Jahresabschluss per KI analysieren","1.3 – Menü, Update-Funktion, Bewertungen, Schufa-Antrag, tägliche Prüfung, Ablauf-Hinweise","1.2 – Kreditkarten, Kredit-Bewertung, Zinsen erklärt, Haushaltsrechner, Schufa-Auswertung","1.1 – Erste Version: Gehaltskonten mit Zinsen und KI-Prüfung"];
 $("uLog").innerHTML=LOG.map(t=>`<li>${esc(t)}</li>`).join("");
 /* Update: Daten neu laden */
 async function loadData(manual){
