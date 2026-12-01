@@ -1,4 +1,4 @@
-# Build 12 – 2026-12-01 19:24 UTC
+# Build 13 – 2026-12-01 19:44 UTC
 
 - Schlüssel: success – Schlüssel ok
 - APK bauen: success
