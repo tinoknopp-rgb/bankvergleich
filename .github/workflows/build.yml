@@ -28,19 +28,36 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
-      - name: Signatur-Schlüssel aus Secret
+      - name: Signatur-Schlüssel prüfen
+        id: key
         run: |
-          if [ -n "$KS" ]; then echo "$KS" | base64 -d > "$RUNNER_TEMP/tino.jks"; echo "KEYSTORE_FILE=$RUNNER_TEMP/tino.jks" >> $GITHUB_ENV; fi
+          if [ -z "$KS" ]; then echo "KEYINFO=Secret KEYSTORE_B64 fehlt – APK wird nur mit Test-Schlüssel signiert" >> $GITHUB_ENV; exit 0; fi
+          if ! printf '%s' "$KS" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/tino.jks" 2>/dev/null; then echo "KEYINFO=KEYSTORE_B64 ist kein gültiger Base64-Text – Inhalt von KEYSTORE_B64.txt komplett neu eintragen" >> $GITHUB_ENV; exit 1; fi
+          P=$(printf '%s' "$KEYSTORE_PASS" | tr -d '\r\n')
+          if [ -z "$P" ]; then echo "KEYINFO=Secret KEYSTORE_PASS fehlt" >> $GITHUB_ENV; exit 1; fi
+          if ! keytool -list -keystore "$RUNNER_TEMP/tino.jks" -storepass "$P" -alias "$KEY_ALIAS" >/dev/null 2>&1; then
+            if keytool -list -keystore "$RUNNER_TEMP/tino.jks" -storepass "$P" >/dev/null 2>&1; then echo "KEYINFO=Passwort ok, aber Alias tino fehlt im Schlüssel" >> $GITHUB_ENV
+            else echo "KEYINFO=KEYSTORE_PASS passt nicht zum Schlüssel (oder KEYSTORE_B64 ist ein anderer/kaputter Schlüssel)" >> $GITHUB_ENV; fi
+            exit 1
+          fi
+          echo "KEYSTORE_FILE=$RUNNER_TEMP/tino.jks" >> $GITHUB_ENV
+          echo "KEYINFO=Schlüssel ok" >> $GITHUB_ENV
       - name: Versionsnummer
         run: echo "VC=$GITHUB_RUN_NUMBER" >> $GITHUB_ENV
       - name: Tests + APK
-        run: gradle testDebugUnitTest assembleRelease --no-daemon --stacktrace && cp app/build/outputs/apk/release/app-release.apk ../bankvergleich.apk
+        id: apk
+        run: |
+          set -o pipefail
+          gradle testDebugUnitTest assembleRelease --no-daemon --stacktrace 2>&1 | tee "$RUNNER_TEMP/build.log"
+          cp app/build/outputs/apk/release/app-release.apk ../bankvergleich.apk
       - uses: actions/upload-artifact@v4
+        if: steps.apk.outcome == 'success'
         with:
           name: bankvergleich-APK
           path: bankvergleich.apk
       - name: Neue Version im Update-Repo
-        if: github.ref == 'refs/heads/main' && env.UT != ''
+        id: pub
+        if: github.ref == 'refs/heads/main' && env.UT != '' && steps.apk.outcome == 'success'
         uses: softprops/action-gh-release@v2
         with:
           repository: ${{ env.APP_REPO }}
@@ -49,6 +66,24 @@ jobs:
           name: Bankvergleich 1.${{ env.VC }}
           body: |
             📱 Android: bankvergleich.apk
-            Fester Link (immer neueste Version): …/releases/latest/download/bankvergleich.apk
+            Fester Link (immer neueste Version): https://github.com/${{ env.APP_REPO }}/releases/latest/download/bankvergleich.apk
           files: bankvergleich.apk
           make_latest: true
+      - name: Status für Claude (chats/build-status.md)
+        if: always()
+        working-directory: .
+        run: |
+          {
+            echo "# Build ${{ github.run_number }} – $(date -u '+%Y-%m-%d %H:%M UTC')"
+            echo ""
+            echo "- Schlüssel: ${{ steps.key.outcome }} – ${KEYINFO:-?}"
+            echo "- APK bauen: ${{ steps.apk.outcome }}"
+            echo "- Veröffentlichen: ${{ steps.pub.outcome }} (UPDATE_TOKEN gesetzt: $([ -n "$UT" ] && echo ja || echo nein))"
+            echo ""
+            if [ -f "$RUNNER_TEMP/build.log" ] && [ "${{ steps.apk.outcome }}" != "success" ]; then
+              echo '```'; grep -E "FAILURE|What went wrong|error:|Error|Exception|BUILD" "$RUNNER_TEMP/build.log" | head -40; echo '```'
+            fi
+          } > chats/build-status.md
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add chats/build-status.md
+          git commit -m "Build-Status ${{ github.run_number }}" && git push || true
