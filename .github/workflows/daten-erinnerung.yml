@@ -1,0 +1,30 @@
+name: Daten-Erinnerung
+# Am 1. jedes Monats: Erinnerung, die Bank-Konditionen mit Claude zu aktualisieren
+on:
+  schedule:
+    - cron: '13 7 1 * *'
+  workflow_dispatch:
+permissions:
+  issues: write
+  contents: read
+jobs:
+  erinnern:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Erinnerung anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          STAND=$(python3 -c "import json;print(json.load(open('code/data.json')).get('stand','?'))")
+          MONAT=$(date +%m/%Y)
+          TITEL="[📅 Daten prüfen] Bankvergleich – Konditionen aktualisieren ($MONAT)"
+          if gh issue list -R "$GITHUB_REPOSITORY" --state open --search "Konditionen aktualisieren ($MONAT) in:title" --json number --jq 'length' | grep -qv '^0$'; then echo "gibt es schon"; exit 0; fi
+          gh issue create -R "$GITHUB_REPOSITORY" --title "$TITEL" --body "Die Konditionen in der App sind vom **$STAND**.
+
+          So aktualisierst du sie:
+          1. Im Claude-Chat schreiben: **Bankdaten aktualisieren**
+          2. Den LZ-AUFTRAG, den Claude schickt, in der Link-Zentrale ausführen (🛠 Werkzeuge → 📥 Auftrag von Claude).
+          3. Die App lädt die neuen Daten beim nächsten Öffnen automatisch.
+
+          Diese Erinnerung danach einfach schließen."

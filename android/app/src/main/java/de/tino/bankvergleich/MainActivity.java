@@ -7,6 +7,9 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -27,6 +30,7 @@ import java.net.URLEncoder;
 
 public class MainActivity extends Activity {
     private WebView web;
+    private ValueCallback<Uri[]> fileCb;
     private static final String REPO = BuildConfig.APP_REPO;
 
     @Override protected void onCreate(Bundle b) {
@@ -43,9 +47,53 @@ public class MainActivity extends Activity {
                 open(u.toString()); return true; // Bank-Links im Browser öffnen
             }
         });
+        // Dateien auswählen (Kontoauszüge, Jahresabschluss, Schufa)
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                if (fileCb != null) fileCb.onReceiveValue(null);
+                fileCb = cb;
+                try { startActivityForResult(p.createIntent(), 7); } catch (Exception e) { fileCb = null; toast("Keine Datei-App gefunden"); return false; }
+                return true;
+            }
+        });
+        // Brücke für die Web-App: Live-Daten-Adresse und KI über Google Gemini (eigener Schlüssel)
+        web.addJavascriptInterface(new Bridge(), "BVApp");
         setContentView(web);
         if (b != null) web.restoreState(b); else web.loadUrl("file:///android_asset/index.html");
         checkUpdate(false);
+    }
+
+    @Override protected void onActivityResult(int req, int res, Intent data) {
+        if (req == 7 && fileCb != null) { fileCb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data)); fileCb = null; }
+        else super.onActivityResult(req, res, data);
+    }
+
+    /** Wird aus JavaScript als window.BVApp aufgerufen */
+    private class Bridge {
+        @JavascriptInterface public String dataUrl() { return Logic.dataUrl(REPO); }
+        @JavascriptInterface public String version() { return BuildConfig.VERSION_NAME; }
+        @JavascriptInterface public void ai(String id, String key, String model, String body) {
+            new Thread(() -> {
+                boolean ok; String text;
+                try {
+                    HttpURLConnection c = (HttpURLConnection) new URL("https://generativelanguage.googleapis.com/v1beta/models/"
+                            + URLEncoder.encode(Logic.safeModel(model), "UTF-8") + ":generateContent").openConnection();
+                    c.setRequestMethod("POST"); c.setDoOutput(true); c.setConnectTimeout(20000); c.setReadTimeout(180000);
+                    c.setRequestProperty("Content-Type", "application/json");
+                    c.setRequestProperty("x-goog-api-key", key);
+                    try (OutputStream os = c.getOutputStream()) { os.write(body.getBytes("UTF-8")); }
+                    int code = c.getResponseCode();
+                    InputStream in = code < 400 ? c.getInputStream() : c.getErrorStream();
+                    ByteArrayOutputStream bo = new ByteArrayOutputStream(); byte[] buf = new byte[8192]; int n;
+                    if (in != null) try (InputStream i2 = in) { while ((n = i2.read(buf)) > 0) bo.write(buf, 0, n); }
+                    String resp = bo.toString("UTF-8");
+                    if (code < 400) { text = Logic.geminiText(resp); ok = !text.isEmpty(); if (!ok) text = "Die KI hat keine Antwort geliefert."; }
+                    else { ok = false; text = Logic.geminiError(code, resp); }
+                } catch (Exception e) { ok = false; text = "Keine Verbindung zur KI: " + e.getMessage(); }
+                final String js = "window.__aiDone(" + JSONObject.quote(id) + "," + ok + "," + JSONObject.quote(text) + ")";
+                runOnUiThread(() -> web.evaluateJavascript(js, null));
+            }).start();
+        }
     }
 
     @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); web.saveState(o); }

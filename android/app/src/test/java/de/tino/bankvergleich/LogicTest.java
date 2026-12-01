@@ -9,6 +9,14 @@ public class LogicTest {
         assertEquals(0, Logic.versionOf("kaputt"));
         assertEquals(0, Logic.versionOf(null));
     }
+    @Test public void dataUrl() {
+        assertEquals("https://raw.githubusercontent.com/tinoknopp-rgb/bankvergleich/main/code/data.json", Logic.dataUrl("tinoknopp-rgb/bankvergleich-Updates"));
+        assertEquals("", Logic.dataUrl(""));
+    }
+    @Test public void model() {
+        assertEquals("gemini-flash-latest", Logic.safeModel("x/../y"));
+        assertEquals("gemini-3.8-flash", Logic.safeModel(" gemini-3.8-flash "));
+    }
     @Test public void titles() {
         assertEquals("[⭐ Bewertung ★★★★☆] Super", Logic.ratingTitle(4, " Super "));
         assertEquals("[⭐ Bewertung ★☆☆☆☆] Bankvergleich", Logic.ratingTitle(0, ""));

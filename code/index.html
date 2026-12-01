@@ -59,6 +59,11 @@ textarea{font:15px Inter,sans-serif;width:100%;min-height:90px;padding:10px;bord
 .stars{display:flex;gap:4px;margin:12px 0}.stars button{font-size:30px;line-height:1;width:46px;height:46px;border:0;background:none;color:var(--rule);cursor:pointer}.stars button.on{color:#e0a100}
 .exp{display:inline-block;margin-left:6px;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--s);color:#fff}.exp.soon{background:#b26a00}.st{color:#b07d00;font-weight:600;margin-left:6px}
 .row.mine{background:var(--tealbg);box-shadow:inset 4px 0 0 var(--teal)}.mytag{display:inline-block;margin-left:6px;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--teal);color:#fff}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar button{min-height:58px;border:0;background:none;color:var(--mut);font:600 12px Inter,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+.tabbar button span{font-size:20px;line-height:1}.tabbar button.on{color:var(--teal)}
+body{padding-bottom:76px}.tabhide{display:none!important}.menu{display:none}
+.wl{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--rule);font-size:15px;cursor:pointer}.wl input{width:22px;min-height:22px;margin:2px 0 0;flex:none}.wl.done span{text-decoration:line-through;color:var(--mut)}
 .out{white-space:pre-wrap;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:16px;margin-top:14px;min-height:60px}
 @media(max-width:700px){.row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n r" "b z"}.row>:nth-child(1){grid-area:n}.row>:nth-child(2){grid-area:b}.row>:nth-child(3){grid-area:z}.row>:nth-child(4){grid-area:r;text-align:right}.head{display:none}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
@@ -67,13 +72,14 @@ textarea{font:15px Inter,sans-serif;width:100%;min-height:90px;padding:10px;bord
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header class="band top"><div class="wrap">
+<header class="band top" data-tab="v m"><div class="wrap">
 <h1>Welches Gehaltskonto bringt dir am meisten?</h1>
 <p>13 Banken (auch aus dem EU-Ausland), 14 Kreditkarten, Kredite und Schufa-Check – live gerechnet auf dein Gehalt und Guthaben. Konditionsstand November 2026.</p>
 <div class="inputs">
 <div><label for="geh">Gehalt netto / Monat (€)</label><input id="geh" type="number" inputmode="numeric" value="2200" min="0"></div>
 <div><label for="gut">Ø Guthaben (€)</label><input id="gut" type="number" inputmode="numeric" value="10000" min="0"></div>
-<div><label for="sort">Sortieren nach</label><select id="sort"><option value="ertrag">Ertrag / Jahr</option><option value="rating">Bewertung</option><option value="kosten">Kosten / Jahr</option></select></div>
+<div><label for="frei">Steuer-Freibetrag übrig (€)</label><input id="frei" type="number" inputmode="numeric" value="1000" min="0"></div>
+<div><label for="sort">Sortieren nach</label><select id="sort"><option value="ertrag">Ertrag / Jahr (Dauerzins)</option><option value="jahr1">Ertrag 1. Jahr (mit Bonus)</option><option value="rating">Bewertung</option><option value="kosten">Kosten / Jahr</option></select></div>
 </div>
 <div class="chips">
 <label class="chip"><input type="checkbox" id="fVisa"> nur Visa-Karte</label>
@@ -81,18 +87,19 @@ textarea{font:15px Inter,sans-serif;width:100%;min-height:90px;padding:10px;bord
 <label class="chip"><input type="checkbox" id="fDispo"> mit Dispo</label>
 <label class="chip"><input type="checkbox" id="fCash"> Bargeld einzahlen</label>
 <label class="chip"><input type="checkbox" id="fDE"> nur deutsche Banken</label>
+<label class="chip"><input type="checkbox" id="fTax"> nach Steuern</label>
 </div>
 </div></header>
 
 <nav class="menu" aria-label="Menü"><div class="scroll mi"><a href="#meinebank">Meine Bank</a><a href="#konten">Konten</a><a href="#karten">Kreditkarten</a><a href="#kredit">Kredit</a><a href="#schufa-antrag">Schufa</a><a href="#ausland">Ausland &amp; Bargeld</a><a href="#ki">KI-Prüfung</a><a href="#bewertung">Bewertung</a><a href="#update">Update</a></div></nav>
-<section class="band" id="status" style="padding-block:18px;background:var(--tealbg)"><div class="wrap">
+<section class="band" id="status" data-tab="v" style="padding-block:18px;background:var(--tealbg)"><div class="wrap">
 <div style="display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline"><b id="stStand">Daten: Stand 27.11.2026</b><span class="note" id="stAuto">Angebote werden täglich automatisch neu recherchiert.</span></div>
 <ul id="stList" style="margin:8px 0 0"></ul>
 <div id="stAI" class="note" style="margin-top:6px"></div>
 </div></section>
 
 <main>
-<section class="band" id="meinebank"><div class="wrap">
+<section class="band" id="meinebank" data-tab="m"><div class="wrap">
 <h2>Deine aktuelle Bank im Vergleich</h2>
 <p>Wähle deine jetzige Bank. Sie wird in der Rangliste markiert und mit dem besten Konto für dich verglichen. Noch genauer wird es mit deinen echten Kosten aus dem Jahresabschluss oder mit der KI-Analyse deiner Kontoauszüge.</p>
 <div class="sheet">
@@ -121,14 +128,22 @@ textarea{font:15px Inter,sans-serif;width:100%;min-height:90px;padding:10px;bord
 <div class="out" id="kaOut">Noch keine Analyse.</div>
 </div></section>
 
-<section class="band" id="konten" style="border-top:1px solid var(--rule)"><div class="wrap">
+<section class="band" id="wechsel" data-tab="m" style="border-top:1px solid var(--rule)"><div class="wrap">
+<h2>Wechsel-Hilfe</h2>
+<p>Ein Wechsel ist einfacher als gedacht. Innerhalb Deutschlands hilft dir die neue Bank kostenlos mit der <b>gesetzlichen Kontowechselhilfe</b> (Zahlungskontengesetz §§ 20 ff.): Die alte Bank muss Daueraufträge, Lastschriften und eingehende Überweisungen der letzten 13 Monate innerhalb von 5 Geschäftstagen an die neue Bank und an dich schicken. Viele Banken haben zusätzlich einen digitalen Kontowechselservice in der App.</p>
+<p class="note">Bei Banken aus dem EU-Ausland (BBVA, bunq, Vivid, Revolut) gilt die gesetzliche Hilfe meist nicht – dort per App-Service oder selbst umstellen.</p>
+<div class="sheet"><h3>Checkliste</h3><div id="wlist"></div>
+<div class="acts"><button class="btn alt" id="wReset">Häkchen zurücksetzen</button></div></div>
+</div></section>
+
+<section class="band" id="konten" data-tab="v" style="border-top:1px solid var(--rule)"><div class="wrap">
 <h2>Rangliste für dich</h2>
-<p class="note">Ertrag = Dauerzins auf dein Guthaben minus Kontogebühren. Aktionszinsen und Boni stehen im Detail. Antippen für Details und Anmeldung.</p>
+<p class="note">Ertrag = Dauerzins auf dein Guthaben minus Kontogebühren. „1. Jahr“ rechnet Aktionszins, Bonus und Cashback mit ein. „Nach Steuern“ zieht 26,375 % auf Zinsen über deinem Freibetrag ab (ohne Kirchensteuer). Antippen für Details und Anmeldung.</p>
 <div id="list"></div>
 <div id="detail"></div>
 </div></section>
 
-<section class="band" id="karten" style="border-top:1px solid var(--rule)"><div class="wrap">
+<section class="band" id="karten" data-tab="k" style="border-top:1px solid var(--rule)"><div class="wrap">
 <h2>Kreditkarten im Vergleich</h2>
 <p>Alle wichtigen Kreditkarten und Debitkarten, auch ohne neues Girokonto. <b>Wichtig bei Revolving-Karten:</b> Stell sofort auf 100 % Rückzahlung um. Sonst zahlst du automatisch Teilzahlungszinsen von rund 20–25 %.</p>
 <div class="chips" style="margin-bottom:10px">
@@ -140,7 +155,7 @@ textarea{font:15px Inter,sans-serif;width:100%;min-height:90px;padding:10px;bord
 <p class="note">Revolving = Rechnung wird in Raten bezahlt, wenn du nichts änderst. Charge = Rechnung wird monatlich komplett abgebucht. Debit = Geld geht sofort vom Konto ab, keine Kreditprüfung nötig. Für jeden Kreditkartenantrag fragt die Bank bei der Schufa an.</p>
 </div></section>
 
-<section class="band" id="kredit" style="border-top:1px solid var(--rule)"><div class="wrap">
+<section class="band" id="kredit" data-tab="k" style="border-top:1px solid var(--rule)"><div class="wrap">
 <h2>Kreditangebote & Ratenrechner</h2>
 <p>Neue Konsumentenkredite kosteten im August 2026 im Schnitt <b>8,99 % effektiv</b>, besicherte (z. B. Auto) rund <b>5,47 %</b> (Bundesbank). Kreditzinsen sind bonitätsabhängig – vergleiche mehrere Angebote; Portale stellen eine neutrale „Anfrage Kreditkonditionen“ bei der Schufa.</p>
 <div class="calc sheet">
@@ -196,7 +211,10 @@ textarea{font:15px Inter,sans-serif;width:100%;min-height:90px;padding:10px;bord
 <p class="note">Richtwert, wie Banken rechnen: Netto minus Miete, Fixkosten, Raten und Lebenshaltungspauschale (ca. 1.000 € für die erste, 350 € je weitere Person). Als Rate rechnen wir 80 % vom freien Betrag, mit Laufzeit und Zins aus dem Ratenrechner oben.</p>
 </div>
 
-<h3 style="margin-top:32px">Schufa-Auskunft von der KI erklären lassen</h3>
+</div></section>
+<section class="band" id="schufa" data-tab="s"><div class="wrap">
+<h2>Schufa</h2>
+<h3 style="margin-top:12px">Schufa-Auskunft von der KI erklären lassen</h3>
 <p>Lade deine Schufa-Auskunft hoch (PDF aus dem Schufa-Account oder die kostenlose Datenkopie, oder Fotos davon). Claude erklärt jeden Eintrag, ordnet deinen Score ein und schätzt mit deinen Haushaltsdaten, ob und wie viel Kredit realistisch ist.</p>
 <div class="drop"><label for="sFile" style="font-size:16px">PDF oder Fotos auswählen</label><input id="sFile" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" multiple><div class="note" id="sInfo">Noch keine Datei.</div></div>
 <label for="sText" style="margin-top:12px">…oder Text aus der Auskunft einfügen</label>
@@ -248,7 +266,7 @@ textarea{font:15px Inter,sans-serif;width:100%;min-height:90px;padding:10px;bord
 </div>
 </div></section>
 
-<section class="band" id="ausland" style="border-top:1px solid var(--rule)"><div class="wrap">
+<section class="band" id="ausland" data-tab="v" style="border-top:1px solid var(--rule)"><div class="wrap">
 <h2>Bargeld einzahlen</h2>
 <p>Viele Online-Banken nehmen Bargeld nur gegen Gebühr an, Neobanken oft gar nicht. Wer regelmäßig Bargeld bekommt (Trinkgeld, Nebenjob, Geschenke), sollte das bei der Wahl beachten. Tipp: Filter „Bargeld einzahlen“ oben in der Rangliste.</p>
 <div class="scroll"><table class="stack"><thead><tr><th>Bank</th><th>Bargeld einzahlen</th><th>Sitz</th></tr></thead><tbody id="cashTab"></tbody></table></div>
@@ -297,17 +315,26 @@ textarea{font:15px Inter,sans-serif;width:100%;min-height:90px;padding:10px;bord
 <p class="note">Keine Rechts- oder Steuerberatung. Ein Konto im Ausland ist erlaubt, Kapitalerträge müssen aber in der Steuererklärung angegeben werden. Im Zweifel Steuerberatung oder Verbraucherzentrale fragen.</p>
 </div></section>
 
-<section class="band ai" id="ki"><div class="wrap">
+<section class="band ai" id="ki" data-tab="x"><div class="wrap">
 <h2>KI prüft den Vergleich</h2>
 <p>Claude prüft alle Daten und Bewertungen auf Widersprüche, markiert was veraltet sein könnte und empfiehlt das passende Konto für dein Gehalt und Guthaben. Die KI hat keinen Live-Zugriff auf Bankseiten – Konditionen vor Abschluss immer auf der Bankseite bestätigen.</p>
 <label for="frage" style="margin-top:12px">Eigene Frage (optional)</label>
 <input id="frage" placeholder="z. B. Ich reise viel und brauche Bargeld im Ausland">
 <div class="acts"><button class="btn" id="aiBtn">Vergleich prüfen lassen</button><button class="btn alt" id="aiStop" hidden>Stopp</button></div>
 <div class="out" id="aiOut">Noch keine Prüfung gestartet.</div>
-<p class="note" id="aiNa" hidden>KI-Prüfung ist in dieser Ansicht nicht verfügbar – öffne die Seite in Claude.</p>
+<p class="note" id="aiNa" hidden>KI ist hier noch nicht aktiv. In der Android-App: unten einen Gemini-Schlüssel eintragen. Sonst die Claude-Version öffnen.</p>
+<div class="sheet" id="gemBox" hidden>
+<h3>KI in der App (Google Gemini)</h3>
+<p>In der Android-App läuft die KI über Google Gemini mit deinem eigenen, kostenlosen Schlüssel. Der Schlüssel bleibt nur auf deinem Handy.</p>
+<label for="gemKey">Gemini-API-Schlüssel</label><input id="gemKey" type="password" autocomplete="off" placeholder="AIza…">
+<label for="gemModel">Modell</label><input id="gemModel" value="gemini-flash-latest">
+<label class="chip" style="background:var(--tealbg);margin-top:10px"><input type="checkbox" id="gemOk"> Ich bin einverstanden, dass meine Eingaben und ausgewählten Dateien (z. B. Kontoauszüge, Schufa) zur Auswertung an Google gesendet werden.</label>
+<div class="acts"><a class="btn alt" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Schlüssel holen ↗</a><button class="btn" id="gemSave">Speichern</button><button class="btn alt" id="gemDel">Löschen</button></div>
+<p class="note" id="gemMsg"></p>
+</div>
 </div></section>
 
-<section class="band" id="bewertung"><div class="wrap">
+<section class="band" id="bewertung" data-tab="x"><div class="wrap">
 <h2>Bewertung</h2>
 <p>Bewerte die App und die Banken, die du kennst. Alle Nutzer dieser App sehen den Durchschnitt – die Sterne erscheinen auch in der Rangliste.</p>
 <div class="cols">
@@ -322,7 +349,7 @@ textarea{font:15px Inter,sans-serif;width:100%;min-height:90px;padding:10px;bord
 </div>
 </div></section>
 
-<section class="band" id="update" style="background:var(--tealbg)"><div class="wrap">
+<section class="band" id="update" data-tab="x" style="background:var(--tealbg)"><div class="wrap">
 <h2>Update</h2>
 <div class="grid2">
 <div class="kv"><span>App-Version</span><b id="uApp">–</b></div>
@@ -330,18 +357,36 @@ textarea{font:15px Inter,sans-serif;width:100%;min-height:90px;padding:10px;bord
 <div class="kv"><span>Automatische Prüfung</span><b>täglich</b></div>
 <div class="kv"><span>Beim Öffnen</span><b>Daten neu laden + Ablauf-Check</b></div>
 </div>
-<div class="acts"><button class="btn" id="uBtn">Jetzt nach Updates suchen</button><span class="note" id="uMsg"></span></div>
+<div class="acts"><button class="btn alt" id="uAsk">📋 Daten-Update bei Claude anfragen</button><button class="btn" id="uBtn">Jetzt nach Updates suchen</button><span class="note" id="uMsg"></span></div>
 <details style="margin-top:12px"><summary>Was ist neu?</summary><ul id="uLog"></ul></details>
 </div></section>
 
-<footer class="band note"><div class="wrap">Keine Anlage- oder Kreditberatung. Daten aus öffentlichen Quellen (Banken, Finanztip, Finanzfluss, biallo, test.de, Bundesbank), Stand 27.11.2026. Zinsen sind variabel, Aktionen befristet. Einlagensicherung: 100.000 € je Bank (EU).</div></footer>
+<section class="band" id="info" data-tab="x" style="border-top:1px solid var(--rule)"><div class="wrap">
+<h2>So bewerten wir · Datenschutz</h2>
+<div class="cols">
+<div class="sheet" style="margin-top:12px"><h3>So entsteht das Urteil</h3><ul>
+<li><b>sehr gut:</b> dauerhaft kostenlos (oder mit leicht erfüllbarer Bedingung) und gute Zinsen oder starke Extras wie Kreditkarte, Girocard, weltweit Bargeld</li>
+<li><b>gut:</b> kostenlos mit Bedingungen, wenig Zinsen oder deutliche Einschränkungen</li>
+<li><b>schlecht:</b> für ein Gehaltskonto mit Zinsen kaum geeignet</li></ul>
+<p class="note">Das Urteil ist eine redaktionelle Einschätzung aus den Konditionen, keine Bankempfehlung. Die Rangliste rechnet nur mit deinen Eingaben. Es werden keine Provisionen gezahlt oder erhalten.</p></div>
+<div class="sheet" style="margin-top:12px"><h3>Datenschutz</h3><ul>
+<li>Gehalt, Guthaben, „Meine Bank“ und Häkchen bleiben nur auf deinem Gerät.</li>
+<li>Kontoauszüge, Jahresabschluss und Schufa-Auskunft werden nur gelesen, wenn du sie auswählst, und nur an die KI geschickt, die du nutzt (Claude oder – in der Android-App nach deiner Zustimmung – Google Gemini). Nichts wird von der App gespeichert.</li>
+<li>Bewertungen in der Claude-Version: Sterne und Kommentar sehen alle Nutzer, ohne Namen.</li>
+<li>Bank-Links öffnen die Seite der Bank – dort gelten deren Datenschutzregeln.</li></ul></div>
+</div>
+<div class="sheet" id="impBox" hidden><h3>Impressum</h3><p id="impText" style="white-space:pre-wrap"></p></div>
+</div></section>
+
+<footer class="band note" data-tab="v m k s x"><div class="wrap">Keine Anlage- oder Kreditberatung. Daten aus öffentlichen Quellen (Banken, Finanztip, Finanzfluss, biallo, test.de, Bundesbank), Stand 27.11.2026. Zinsen sind variabel, Aktionen befristet. Einlagensicherung: 100.000 € je Bank (EU).</div></footer>
+<nav class="tabbar" aria-label="Reiter"><button data-t="v"><span>🏦</span>Vergleich</button><button data-t="m"><span>⭐</span>Meine Bank</button><button data-t="k"><span>💳</span>Kredit</button><button data-t="s"><span>📄</span>Schufa</button><button data-t="x"><span>☰</span>Mehr</button></nav>
 </main>
 
 <script>
 {
 let B=[
 {id:"tr",cash:"keine Einzahlung möglich",land:"Deutschland (Zweigniederlassung)",n:"Trade Republic",t:"Neobank/Broker",fee:0,min:0,feeTxt:"0 € ohne Bedingungen",z:2.25,zTxt:"2,25 % aufs Girokonto, unbegrenzt (an EZB-Zins gekoppelt)",akt:"",karte:"Visa Debit (virtuell gratis, physisch 5 € einmalig)",visa:1,kk:"keine echte Kreditkarte",gc:"keine Girocard",aus:"0 % Fremdwährung",dispo:null,bonus:"Saveback/Round-up mit Depot",r:"sehr gut",url:"https://traderepublic.com/de-de",kr:"kein Ratenkredit, kein Dispo",krUrl:"",pro:["Höchster Dauerzins ohne Bedingungen","Konto + Depot in einer App"],con:["Kein Dispo, kein klassischer Support","Teil des Guthabens ggf. in Geldmarktfonds statt Einlagensicherung – Verbraucherzentrale hat geklagt"]},
-{id:"c24",cashOk:1,cash:"über ReiseBank – Gebühr laut Preisverzeichnis",land:"Deutschland",n:"C24 Smartkonto",t:"Direktbank (CHECK24)",fee:0,min:0,feeTxt:"0 € ohne Bedingungen",z:1.0,zTxt:"1,00 % auf Girokonto und Pockets (seit 01.11.2026)",akt:"",karte:"Mastercard Debit (keine Visa)",visa:0,kk:"Mastercard in Plus/Max",gc:"Girocard gratis",aus:"0 % Fremdwährung",dispo:"ja",bonus:"bis 75 € Wechselbonus",r:"sehr gut",url:"https://c24.de",kr:"Ratenkredit-Vergleich über CHECK24 (Vermittler)",krUrl:"https://www.check24.de/kredit/ratenkredit/",pro:["Bedingungslos kostenlos inkl. Girocard","Zinsen direkt aufs Girokonto, 4 Unterkonten mit IBAN"],con:["Mastercard statt Visa","Zins deutlich unter Trade Republic"]},
+{id:"c24",bonusEur:75,cashOk:1,cash:"über ReiseBank – Gebühr laut Preisverzeichnis",land:"Deutschland",n:"C24 Smartkonto",t:"Direktbank (CHECK24)",fee:0,min:0,feeTxt:"0 € ohne Bedingungen",z:1.0,zTxt:"1,00 % auf Girokonto und Pockets (seit 01.11.2026)",akt:"",karte:"Mastercard Debit (keine Visa)",visa:0,kk:"Mastercard in Plus/Max",gc:"Girocard gratis",aus:"0 % Fremdwährung",dispo:"ja",bonus:"bis 75 € Wechselbonus",r:"sehr gut",url:"https://c24.de",kr:"Ratenkredit-Vergleich über CHECK24 (Vermittler)",krUrl:"https://www.check24.de/kredit/ratenkredit/",pro:["Bedingungslos kostenlos inkl. Girocard","Zinsen direkt aufs Girokonto, 4 Unterkonten mit IBAN"],con:["Mastercard statt Visa","Zins deutlich unter Trade Republic"]},
 {id:"dkb",cashOk:1,cash:"„Cash im Shop“ im Handel per App: 1,5 % (50–999,99 €/Tag); DKB-Automat 1,5 % (min. 2,50 €, max. 15 €)",land:"Deutschland",n:"DKB Girokonto",t:"Direktbank",fee:null,min:700,feeTxt:"0 € ab 700 € Geldeingang (Aktivkunde)",z:1.0,zTxt:"1,00 % auf separatem Tagesgeldkonto",akt:"Bonus bis 200 € (Giro + Tagesgeld, Fristen beachten)",karte:"Visa Debit gratis",visa:1,kk:"Visa Kreditkarte 2,49 €/Monat",gc:"Girocard 0,99 €/Monat",aus:"0 % Fremdwährung, weltweit gratis abheben (Aktivkunde)",dispo:"ja",bonus:"bis 200 €",r:"gut",url:"https://www.dkb.de/privatkunden/dkb_cash/",kr:"Ratenkredit (bonitätsabhängig) – in Vergleichen oft vorn",krUrl:"https://www.dkb.de",pro:["Top für Reisen: weltweit kostenlos abheben","Echte Visa-Kreditkarte optional"],con:["Nur mit Gehaltseingang ab 700 € kostenlos","Tagesgeld nur 1 %"]},
 {id:"ing",cashOk:1,cash:"ING-Automaten: 1 % (min. 2,50 €, max. 7,50 €); im Handel per App 1,5 %",land:"Deutschland",n:"ING Girokonto",t:"Direktbank",fee:4.9,min:1000,feeTxt:"0 € ab 1.000 € Geldeingang oder unter 28, sonst 4,90 €",z:0,zTxt:"keine Zinsen aufs Girokonto",bis:"2026-11-30",akt:"Black Weeks bis 30.11.2026: 200 € Bonus + 4 % Tagesgeld für 4 Monate (Neukunden)",karte:"Visa Debit gratis",visa:1,kk:"keine",gc:"Girocard 1,49 €/Monat",aus:"2,2 % außerhalb Euro",dispo:"9,14 %",bonus:"200 € (bis 30.11.)",r:"gut",url:"https://www.ing.de/girokonto/",kr:"Ratenkredit – laut Verivox oft günstig bei höheren Summen",krUrl:"https://www.ing.de/kredite/",pro:["Beliebteste Bank (€uro 05/2026), großes Automatennetz","Starke Neukundenaktion bis 30.11."],con:["Hoher Mindestgeldeingang 1.000 €","2,2 % Gebühr in Fremdwährung"]},
 {id:"nor",cashOk:1,cash:"kostenlos an Automaten der Deutschen Bank und Postbank",land:"Deutschland",n:"Norisbank Top-Girokonto",t:"Direktbank (Deutsche Bank)",fee:null,min:500,feeTxt:"0 € ab 500 € Geldeingang oder unter 30",z:0.75,zTxt:"Tagesgeld regulär 0,75 %",bis:"2026-11-30",akt:"4,00 % Tagesgeld für Neukunden (bis Ende Dez. 2026) + 120 € Wechselprämie bis 30.11.2026",karte:"Mastercard Kreditkarte + Girocard gratis",visa:0,kk:"Mastercard gratis",gc:"Girocard gratis",aus:"0 % Fremdwährung, weltweit ab 50 € gratis abheben",dispo:"10,75 %",bonus:"120 € (bis 30.11.)",r:"sehr gut",url:"https://www.norisbank.de",kr:"Ratenkredit (bonitätsabhängig)",krUrl:"https://www.norisbank.de",pro:["Testsieger-Konto (Finanztip, €uro 2026)","Echte Kreditkarte + Girocard kostenlos"],con:["Mastercard statt Visa","Aktionszins nur befristet, danach 0,75 %"]},
@@ -350,9 +395,9 @@ let B=[
 {id:"com",cashOk:1,cash:"an Commerzbank-Automaten – Gebühr laut Preisverzeichnis",land:"Deutschland",n:"comdirect Girokonto Aktiv",t:"Direktbank (Commerzbank)",fee:4.9,min:700,feeTxt:"0 € ab 700 € Geldeingang oder 3× Apple/Google Pay, sonst 4,90 €",z:0,zTxt:"keine Zinsen aufs Girokonto",akt:"",karte:"Visa Debit gratis",visa:1,kk:"Visa Kreditkarte 1,90 €/Monat",gc:"Girocard 1 €/Monat",aus:"0 % in Fremdwährung mit Visa",dispo:"9,20 %",bonus:"bis 150 € (Aktionen wechseln)",r:"gut",url:"https://www.comdirect.de/konto/",kr:"Kredit über Commerzbank-Gruppe – auf Bankseite prüfen",krUrl:"https://www.comdirect.de",pro:["Kostenlos auch durch 3 Handy-Zahlungen","Echte Visa-Kreditkarte günstig"],con:["Keine Zinsen","Gebühren ohne Aktivität"]},
 {id:"n26",cashOk:1,cash:"im Handel per App (z. B. Rewe, Rossmann) – Gebühr prüfen",land:"Deutschland",n:"N26 Standard",t:"Neobank",fee:0,min:0,feeTxt:"0 € ohne Bedingungen",z:0,zTxt:"Tagesgeld-Zins (2 %) nur im Metal-Konto",akt:"",karte:"Mastercard Debit (virtuell)",visa:0,kk:"nur in Bezahlmodellen",gc:"keine Girocard",aus:"lt. Preisverzeichnis",dispo:"ja (bonitätsabhängig)",bonus:"",r:"schlecht",url:"https://n26.com/de-de",kr:"N26 Credit (Ratenkredit in der App)",krUrl:"https://n26.com/de-de",pro:["Sehr gute App","Deutsche Einlagensicherung"],con:["Für Zinsen im Gratis-Konto ungeeignet","Keine Visa, nur virtuelle Karte gratis"]},
 {id:"rev",cash:"eingeschränkt – vor Eröffnung prüfen",land:"Litauen (EU)",n:"Revolut Standard",t:"Neobank (Litauen)",fee:0,min:0,feeTxt:"0 € ohne Bedingungen",z:0,zTxt:"Zinsen nur im Sparbereich",akt:"4,25 % Aktionszins für Neukunden (seit 18.08.2026)",karte:"Visa oder Mastercard Debit",visa:1,kk:"keine",gc:"keine Girocard",aus:"gute Wechselkurse, Limits im Gratis-Tarif",dispo:null,bonus:"",r:"gut",url:"https://www.revolut.com/de-DE/",kr:"kein Dispo",krUrl:"",pro:["Stark für Reisen und Fremdwährungen","Konto ohne Schufa"],con:["Kein Dispo","Als Gehaltskonto in DE weniger verbreitet"]},
-{id:"bbva",cash:"keine Angabe – vor Eröffnung prüfen",land:"Spanien (EU)",n:"BBVA Girokonto",t:"Großbank aus Spanien (EU)",fee:0,min:0,feeTxt:"0 € ohne Bedingungen",z:2.75,zTxt:"2,75 % mit Gehaltseingang oder 1.500 € Kartenumsatz/Monat, sonst 2,25 % (variabel)",bis:"",akt:"Neukunden: 3,75 % Zinsen + 3,75 % Cashback für 6 Monate (max. 90 €)",karte:"Mastercard Debit gratis",visa:0,kk:"keine",gc:"keine Girocard",aus:"0 % Fremdwährung",dispo:null,bonus:"bis 90 € Cashback",r:"sehr gut",url:"https://www.bbva.de",kr:"kein Ratenkredit in Deutschland bekannt",krUrl:"",pro:["Dauerhaft kostenlos, hohe Zinsen direkt aufs Girokonto","Große, etablierte Bank"],con:["Spanische statt deutsche Einlagensicherung","Kein Dispo, keine Girocard"]},
+{id:"bbva",aktZ:3.75,aktMon:6,bonusEur:90,cash:"keine Angabe – vor Eröffnung prüfen",land:"Spanien (EU)",n:"BBVA Girokonto",t:"Großbank aus Spanien (EU)",fee:0,min:0,feeTxt:"0 € ohne Bedingungen",z:2.75,zTxt:"2,75 % mit Gehaltseingang oder 1.500 € Kartenumsatz/Monat, sonst 2,25 % (variabel)",bis:"",akt:"Neukunden: 3,75 % Zinsen + 3,75 % Cashback für 6 Monate (max. 90 €)",karte:"Mastercard Debit gratis",visa:0,kk:"keine",gc:"keine Girocard",aus:"0 % Fremdwährung",dispo:null,bonus:"bis 90 € Cashback",r:"sehr gut",url:"https://www.bbva.de",kr:"kein Ratenkredit in Deutschland bekannt",krUrl:"",pro:["Dauerhaft kostenlos, hohe Zinsen direkt aufs Girokonto","Große, etablierte Bank"],con:["Spanische statt deutsche Einlagensicherung","Kein Dispo, keine Girocard"]},
 {id:"bunq",cashOk:1,cash:"per Barcode aus der App an Zahlstellen im Handel – Gebühr variiert",land:"Niederlande (EU)",n:"bunq Free",t:"Neobank aus den Niederlanden (EU)",fee:0,min:0,feeTxt:"Free 0 €, Core 3,99 €/Monat (physische Karte)",z:2.01,zTxt:"2,01 % aufs Guthaben, wöchentlich gutgeschrieben",bis:"",akt:"",karte:"Mastercard Debit (Free: virtuell)",visa:0,kk:"in Bezahltarifen",gc:"keine Girocard",aus:"Fremdwährung 1,5 % + 0,5 % (ZeroFX in Bezahltarifen)",dispo:null,bonus:"",r:"gut",url:"https://www.bunq.com/de",kr:"kein Dispo",krUrl:"",pro:["Gute Zinsen ohne Bedingungen, deutsche IBAN","Viele Unterkonten mit eigener IBAN"],con:["Bargeld abheben kostet 2,99 €, Einzahlen nur gegen Gebühr","Physische Karte erst ab Core (3,99 €)"]},
-{id:"vivid",cash:"nicht möglich",land:"Luxemburg (EU)",n:"Vivid Standard",t:"Neobank aus Luxemburg (EU)",fee:0,min:0,feeTxt:"0 € als Aktivkunde, sonst 3,90 €/Monat",z:2.0,zCap:10000,zTxt:"2,0 % bis 10.000 € (Neukunden 2 Monate 3 %), darüber weniger",bis:"",akt:"Neukunden: 3 % für 2 Monate",karte:"Visa Debit gratis",visa:1,kk:"keine",gc:"keine Girocard",aus:"Fremdwährung 1 %",dispo:null,bonus:"Cashback-Aktionen",r:"gut",url:"https://vivid.money/de-de/",kr:"kein Dispo",krUrl:"",pro:["Visa-Karte, Zinsen, Unterkonten (Pockets)","Konto ohne Schufa-Prüfung"],con:["Gratis-Bargeld nur bis 200 €/Monat, Einzahlen geht nicht","3,90 €/Monat ohne Aktivität, Support nur per Formular"]}
+{id:"vivid",aktZ:3,aktMon:2,cash:"nicht möglich",land:"Luxemburg (EU)",n:"Vivid Standard",t:"Neobank aus Luxemburg (EU)",fee:0,min:0,feeTxt:"0 € als Aktivkunde, sonst 3,90 €/Monat",z:2.0,zCap:10000,zTxt:"2,0 % bis 10.000 € (Neukunden 2 Monate 3 %), darüber weniger",bis:"",akt:"Neukunden: 3 % für 2 Monate",karte:"Visa Debit gratis",visa:1,kk:"keine",gc:"keine Girocard",aus:"Fremdwährung 1 %",dispo:null,bonus:"Cashback-Aktionen",r:"gut",url:"https://vivid.money/de-de/",kr:"kein Dispo",krUrl:"",pro:["Visa-Karte, Zinsen, Unterkonten (Pockets)","Konto ohne Schufa-Prüfung"],con:["Gratis-Bargeld nur bis 200 €/Monat, Einzahlen geht nicht","3,90 €/Monat ohne Aktivität, Support nur per Formular"]}
 ];
 const UE0="SEPA + Echtzeit online 0 €";
 let KX={
@@ -384,21 +429,26 @@ let K=[
 {n:"Consorsbank Visa Gold",netz:"Visa",art:"Charge",fee:108,feeT:"108 €/Jahr",fx:"0 %",bar:"0 €",hint:"nur für Vielreisende mit Versicherungsbedarf",r:"schlecht",url:"https://www.consorsbank.de"},
 {n:"Payback Visa",netz:"Visa",art:"Revolving",fee:29,feeT:"29 €/Jahr",fx:"0 %",bar:"2 % (min. 5 €)",hint:"lohnt nur für fleißige Payback-Sammler",r:"schlecht",url:"https://www.payback.de"},
 {n:"C24 Mastercard Debit",netz:"Mastercard",art:"Debit",fee:0,fx:"0 %",bar:"4× im Monat gratis, danach 2 €",hint:"zum C24 Smartkonto",r:"gut",url:"https://c24.de"}];
-const APPV="1.5";let OB={id:"",name:"",fee:0,kart:0,z:0,dispo:"",real:""};
+const APPV="1.6";let OB={id:"",name:"",fee:0,kart:0,z:0,dispo:"",real:""};
 let M={ratenkreditEff:8.99,besichertEff:5.47,schufaBonitaetsauskunft:"ca. 29,95 € einmalig"},STAND="2026-12-01",AVG={};
 const RK={"sehr gut":3,"gut":2,"schlecht":1},cls={"sehr gut":"b-sg","gut":"b-g","schlecht":"b-s"};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const eur=v=>v.toLocaleString("de-DE",{style:"currency",currency:"EUR",maximumFractionDigits:0});
 let sel=null;
-function calc(b){const g=+$("geh").value||0,gu=+$("gut").value||0;const pays=b.min&&g<b.min;const kosten=pays?(b.fee==null?null:b.fee*12):0;const zins=Math.min(gu,b.zCap||Infinity)*b.z/100;return{zins,kosten,pays,ertrag:zins-(kosten||0)}}
+/** Abgeltungsteuer + Soli (26,375 %) auf Zinsen über dem übrigen Sparerpauschbetrag */
+function tax(z){if(!$("fTax").checked)return z;const fr=Math.max(0,+$("frei").value||0);return z-Math.max(0,z-fr)*0.26375}
+function calc(b){const g=+$("geh").value||0,gu=+$("gut").value||0;const pays=b.min&&g<b.min;const kosten=pays?(b.fee==null?null:b.fee*12):0;
+ const base=Math.min(gu,b.zCap||Infinity);const m=Math.min(12,b.aktZ?(b.aktMon||0):0);
+ const zins=tax(base*b.z/100);const zins1=tax(base*((b.aktZ||b.z)*m+b.z*(12-m))/1200);const bonus=b.bonusEur||0;
+ return{zins,zins1,bonus,kosten,pays,ertrag:zins-(kosten||0),ertrag1:zins1+bonus-(kosten||0)}}
 function render(){
  let L=B.filter(b=>(!$("fVisa").checked||b.visa)&&(!$("fFree").checked||!b.min)&&(!$("fDispo").checked||b.dispo)&&(!$("fCash").checked||b.cashOk)&&(!$("fDE").checked||/^Deutschland/.test(b.land||"")));
  const s=$("sort").value;
- L.sort((a,b)=>{const A=calc(a),C=calc(b);if(s=="rating")return RK[b.r]-RK[a.r]||C.ertrag-A.ertrag;if(s=="kosten")return (A.kosten??99)-(C.kosten??99)||C.ertrag-A.ertrag;return C.ertrag-A.ertrag||RK[b.r]-RK[a.r]});
+ L.sort((a,b)=>{const A=calc(a),C=calc(b);if(s=="jahr1")return C.ertrag1-A.ertrag1||RK[b.r]-RK[a.r];if(s=="rating")return RK[b.r]-RK[a.r]||C.ertrag-A.ertrag;if(s=="kosten")return (A.kosten??99)-(C.kosten??99)||C.ertrag-A.ertrag;return C.ertrag-A.ertrag||RK[b.r]-RK[a.r]});
  const mx=Math.max(...B.map(b=>b.z),0.01);
  const OBid=OB.id;
- $("list").innerHTML=(OBid=="custom"?customRow():"")+'<div class="row head"><div>Bank</div><div>Dauerzins</div><div class="num">Ertrag/Jahr</div><div>Urteil</div></div>'+(L.length?L.map(b=>{const c=calc(b);const k=c.pays?(c.kosten==null?"Gebühr fällig":"−"+eur(c.kosten)+" Gebühr"):"kostenlos";return `<div class="row${b.id==OBid?" mine":""}" data-id="${b.id}" tabindex="0" role="button" aria-label="${esc(b.n)} Details"><div><div class="nm">${esc(b.n)}${b.id==OBid?'<span class="mytag">Deine Bank</span>':""}</div><div class="sub">${esc(b.karte)}${expTag(b)}${starTag(b.id)}</div></div><div><div class="bar"><i style="width:${b.z/mx*100}%"></i></div><div class="sub">${b.z.toLocaleString("de-DE")} % · ${esc(k)}</div></div><div class="num">${c.kosten==null&&c.pays?"?":eur(c.ertrag)}</div><div><span class="badge ${cls[b.r]}">${b.r}</span></div></div>`}).join(""):'<p class="note">Kein Konto passt zu diesen Filtern.</p>');
+ $("list").innerHTML=(OBid=="custom"?customRow():"")+'<div class="row head"><div>Bank</div><div>Dauerzins</div><div class="num">'+(s=="jahr1"?"1. Jahr":"Ertrag/Jahr")+'</div><div>Urteil</div></div>'+(L.length?L.map(b=>{const c=calc(b);const k=c.pays?(c.kosten==null?"Gebühr fällig":"−"+eur(c.kosten)+" Gebühr"):"kostenlos";return `<div class="row${b.id==OBid?" mine":""}" data-id="${b.id}" tabindex="0" role="button" aria-label="${esc(b.n)} Details"><div><div class="nm">${esc(b.n)}${b.id==OBid?'<span class="mytag">Deine Bank</span>':""}</div><div class="sub">${esc(b.karte)}${expTag(b)}${starTag(b.id)}</div></div><div><div class="bar"><i style="width:${b.z/mx*100}%"></i></div><div class="sub">${b.z.toLocaleString("de-DE")} % · ${esc(k)}</div></div><div class="num">${c.kosten==null&&c.pays?"?":eur(s=="jahr1"?c.ertrag1:c.ertrag)}</div><div><span class="badge ${cls[b.r]}">${b.r}</span></div></div>`}).join(""):'<p class="note">Kein Konto passt zu diesen Filtern.</p>');
  if(sel)showDetail(sel,false);
  obSummary(L);
  $("cashTab").innerHTML=B.map(b=>`<tr><td><b>${esc(b.n)}</b></td><td>${esc(b.cash||"prüfen")}</td><td>${esc(b.land||"–")}</td></tr>`).join("");
@@ -407,18 +457,18 @@ function showDetail(id,scroll=true){
  const b=B.find(x=>x.id==id);if(!b)return;sel=id;const c=calc(b);
  const kv=(k,v)=>`<div class="kv"><span>${k}</span><b>${esc(v)}</b></div>`;
  $("detail").innerHTML=`<div class="sheet"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><h3>${esc(b.n)}</h3><span class="badge ${cls[b.r]}">${b.r}</span></div><div class="sub">${esc(b.t)}</div>
- <div class="grid2">${kv("Kontoführung",b.feeTxt)}${kv("Zinsen",b.zTxt)}${kv("Debitkarte",b.karte)}${kv("Kreditkarte",b.kk)}${kv("Girocard",b.gc)}${kv("Ausland",b.aus)}${kv("Dispo",b.dispo??"kein Dispo")}${kv("Bargeld einzahlen",b.cash||"prüfen")}${kv("Sitz / Einlagensicherung",(b.land||"–")+" – bis 100.000 €")}${kv("Überweisung",(KX[b.id]||{}).ue||"–")}${kv("Kreditzusage",(KX[b.id]||{}).zus||"–")}${kv("Bonus",b.bonus||"–")}${kv("Für dich / Jahr",c.pays&&c.kosten==null?"Gebühr fällig – Gehalt unter "+b.min+" €":eur(c.ertrag))}</div>
+ <div class="grid2">${kv("Kontoführung",b.feeTxt)}${kv("Zinsen",b.zTxt)}${kv("Debitkarte",b.karte)}${kv("Kreditkarte",b.kk)}${kv("Girocard",b.gc)}${kv("Ausland",b.aus)}${kv("Dispo",b.dispo??"kein Dispo")}${kv("Bargeld einzahlen",b.cash||"prüfen")}${kv("Sitz / Einlagensicherung",(b.land||"–")+" – bis 100.000 €")}${kv("Überweisung",(KX[b.id]||{}).ue||"–")}${kv("Kreditzusage",(KX[b.id]||{}).zus||"–")}${kv("Bonus",b.bonus||"–")}${kv("Im 1. Jahr (Aktion + Bonus)",c.pays&&c.kosten==null?"–":eur(c.ertrag1))}${kv("Für dich / Jahr",c.pays&&c.kosten==null?"Gebühr fällig – Gehalt unter "+b.min+" €":eur(c.ertrag))}</div>
  ${b.akt?`<p><b>Aktion:</b> ${esc(b.akt)}${expTag(b)}</p>`:""}
  <div class="grid2"><div><b>Stark</b><ul>${b.pro.map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div><div><b>Schwach</b><ul>${b.con.map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div></div>
  <p><b>Kredit:</b> ${esc(b.kr)}</p>
- <div class="acts"><a class="btn" href="${b.url}" target="_blank" rel="noopener">Jetzt Konto eröffnen ↗</a>${b.krUrl?`<a class="btn alt" href="${b.krUrl}" target="_blank" rel="noopener">Kreditangebot ansehen ↗</a>`:""}<button class="btn alt" id="aiOne">KI zu dieser Bank fragen</button></div>
+ <div class="acts"><a class="btn" href="${b.url}" target="_blank" rel="noopener">Jetzt Konto eröffnen ↗</a>${b.krUrl?`<a class="btn alt" href="${b.krUrl}" target="_blank" rel="noopener">Kreditangebot ansehen ↗</a>`:""}<button class="btn alt" id="aiOne">KI zu dieser Bank fragen</button><a class="btn alt" href="#wechsel">🔄 Wechsel-Hilfe</a></div>
  <p class="note">Links führen zur offiziellen Bankseite. Konditionen dort vor Abschluss bestätigen.</p></div>`;
- $("aiOne").onclick=()=>{$("frage").value="Prüfe besonders "+b.n+": Lohnt es sich für mich als Gehaltskonto?";runAI();$("aiOut").scrollIntoView({behavior:"smooth"})};
+ $("aiOne").onclick=()=>{tab("x");$("frage").value="Prüfe besonders "+b.n+": Lohnt es sich für mich als Gehaltskonto?";runAI();$("aiOut").scrollIntoView({behavior:"smooth"})};
  if(scroll)$("detail").scrollIntoView({behavior:"smooth",block:"start"});
 }
 $("list").addEventListener("click",e=>{const r=e.target.closest(".row[data-id]");if(r)showDetail(r.dataset.id)});
 $("list").addEventListener("keydown",e=>{const r=e.target.closest(".row[data-id]");if(r&&(e.key=="Enter"||e.key==" ")){e.preventDefault();showDetail(r.dataset.id)}});
-["geh","gut","sort","fVisa","fFree","fDispo","fCash","fDE"].forEach(i=>$(i).addEventListener("input",()=>{render();save()}));
+["geh","gut","sort","fVisa","fFree","fDispo","fCash","fDE","frei","fTax"].forEach(i=>$(i).addEventListener("input",()=>{render();save()}));
 function save(){try{localStorage.setItem("gkv",JSON.stringify({g:$("geh").value,u:$("gut").value}))}catch(e){}}
 try{const s=JSON.parse(localStorage.getItem("gkv")||"null");if(s){$("geh").value=s.g;$("gut").value=s.u}}catch(e){}
 function rate(){const P=+$("kb").value||0,n=+$("kl").value||1,eff=(+$("kz").value||0)/100;const i=Math.pow(1+eff,1/12)-1;const m=i?P*i/(1-Math.pow(1+i,-n)):P/n;$("rate").textContent=eur(Math.round(m));$("rateInfo").textContent="Zinskosten gesamt ca. "+eur(Math.round(m*n-P))}
@@ -443,9 +493,31 @@ function renderK(){const L=K.filter(k=>(!$("kVisa").checked||k.netz=="Visa")&&(!
  $("kartab").innerHTML=L.map(k=>`<tr><td><b>${esc(k.n)}</b><div class="sub">${esc(k.netz)}</div></td><td>${esc(k.art)}</td><td>${k.fee?esc(k.feeT):"0 €"}</td><td>${esc(k.fx)}</td><td>${esc(k.bar)}</td><td>${esc(k.hint)}</td><td><span class="badge ${cls[k.r]}">${k.r}</span></td><td><a class="btn" style="min-height:40px;padding:6px 12px;font-size:14px" href="${k.url}" target="_blank" rel="noopener">Beantragen ↗</a></td></tr>`).join("")||'<tr><td colspan="8">Keine Karte passt zu den Filtern.</td></tr>'}
 ["kVisa","kFree","kCredit"].forEach(i=>$(i).addEventListener("input",renderK));
 let sample=null,ctl=null;
-(async()=>{try{sample=await window.claude?.use?.("sample")}catch(e){sample=null}if(!sample){$("aiBtn").disabled=true;$("aiNa").hidden=false}})();
+/* KI: Claude (sample) oder in der Android-App Google Gemini über die App-Brücke */
+let GEM={key:"",model:"gemini-flash-latest",ok:false};
+try{Object.assign(GEM,JSON.parse(localStorage.getItem("gkv_gem")||"{}"))}catch(e){}
+const hasBridge=()=>!!(window.BVApp&&typeof window.BVApp.ai=="function");
+function aiOK(){return !!sample||(hasBridge()&&!!GEM.key&&GEM.ok)}
+let aiSeq=0;const aiWait={};
+window.__aiDone=(id,ok,text)=>{const w=aiWait[id];if(!w)return;delete aiWait[id];ok?w.res({text:String(text),truncated:false}):w.rej({code:"upstream_error",message:String(text)})};
+const toB64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=rej;r.readAsDataURL(blob)});
+async function ask(prompt,opt={}){const{images=[],onText,signal}=opt;
+ if(sample){const o={signal,cache:false,onText};if(images.length)o.images=images;return sample(prompt,o)}
+ if(!(hasBridge()&&GEM.key&&GEM.ok))throw{code:"not_granted",message:"keine KI"};
+ const parts=[{text:prompt}];for(const im of images.slice(0,8))parts.push({inline_data:{mime_type:im.type||"image/png",data:await toB64(im)}});
+ const id="a"+(++aiSeq);
+ const pr=new Promise((res,rej)=>{aiWait[id]={res,rej};if(signal)signal.addEventListener("abort",()=>{if(aiWait[id]){delete aiWait[id];rej({code:"cancelled"})}})});
+ window.BVApp.ai(id,GEM.key,GEM.model||"gemini-flash-latest",JSON.stringify({contents:[{role:"user",parts}]}));
+ const r=await pr;onText?.({text:r.text,delta:r.text});return r}
+async function maxImages(){if(sample){const l=await sample.limits().catch(()=>({}));return l.images?.maxCount||0}return 8}
+function aiUI(){const ok=aiOK();$("aiBtn").disabled=!ok;$("aiNa").hidden=ok;$("gemBox").hidden=!!sample||!hasBridge();
+ if(!$("gemBox").hidden){$("gemModel").value=GEM.model||"gemini-flash-latest";$("gemOk").checked=!!GEM.ok;$("gemKey").placeholder=GEM.key?"gespeichert ••••"+GEM.key.slice(-4):"AIza…"}}
+$("gemSave").onclick=()=>{const k=$("gemKey").value.trim();if(k)GEM.key=k;GEM.model=$("gemModel").value.trim()||"gemini-flash-latest";GEM.ok=$("gemOk").checked;
+ try{localStorage.setItem("gkv_gem",JSON.stringify(GEM))}catch(e){}$("gemKey").value="";$("gemMsg").textContent=!GEM.key?"Bitte Schlüssel eintragen.":!GEM.ok?"Bitte Zustimmung ankreuzen.":"✅ Gespeichert – KI ist aktiv.";aiUI()};
+$("gemDel").onclick=()=>{GEM={key:"",model:"gemini-flash-latest",ok:false};try{localStorage.removeItem("gkv_gem")}catch(e){}$("gemMsg").textContent="Schlüssel gelöscht.";aiUI()};
+(async()=>{try{sample=await window.claude?.use?.("sample")}catch(e){sample=null}aiUI()})();
 async function runAI(){
- if(!sample){$("aiNa").hidden=false;return}
+ if(!aiOK()){$("aiNa").hidden=false;return}
  ctl?.abort();ctl=new AbortController();$("aiStop").hidden=false;$("aiBtn").disabled=true;$("aiOut").textContent="Prüfe…";
  const prof={gehalt:+$("geh").value,guthaben:+$("gut").value,filter:{visa:$("fVisa").checked,ohneMindest:$("fFree").checked,dispo:$("fDispo").checked}};
  const data={konten:B.map(({krUrl,url,...r})=>({...r,...KX[r.id]})),kreditkarten:K.map(({url,...r})=>r),haushalt:haus(),meineBank:obCalc()?{...obCalc(),eingaben:OB}:null};
@@ -458,7 +530,7 @@ Sag ehrlich, dass du keinen Live-Zugriff hast. Keine Rechts- oder Anlageberatung
 Profil: ${JSON.stringify(prof)}
 Frage des Nutzers: ${JSON.stringify($("frage").value||"keine")}
 Daten: ${JSON.stringify(data)}`;
- try{const r=await sample(prompt,{signal:ctl.signal,cache:false,onText:({text})=>{$("aiOut").textContent=text}});$("aiOut").textContent=r.text+(r.truncated?"\n…(gekürzt)":"")}
+ try{const r=await ask(prompt,{signal:ctl.signal,onText:({text})=>{$("aiOut").textContent=text}});$("aiOut").textContent=r.text+(r.truncated?"\n…(gekürzt)":"")}
  catch(e){$("aiOut").textContent=e?.code=="not_granted"?"KI-Zugriff wurde nicht erlaubt.":e?.code=="rate_limited"?"Zu viele Anfragen – bitte kurz warten.":e?.name=="AbortError"?"Gestoppt.":"KI-Prüfung fehlgeschlagen: "+(e?.message||e)}
  finally{$("aiStop").hidden=true;$("aiBtn").disabled=false}
 }
@@ -473,10 +545,10 @@ async function readPdf(f,maxImg){const lib=await pdfLib();const doc=await lib.ge
   if(imgs.length<maxImg){const vp=pg.getViewport({scale:1.6});const c=document.createElement("canvas");c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;imgs.push(await new Promise(r=>c.toBlob(r,"image/png")))}}
  return{text,imgs}}
 async function runSchufa(){
- if(!sample){$("sOut").textContent="KI ist in dieser Ansicht nicht verfügbar – öffne die Seite in Claude.";return}
+ if(!aiOK()){$("sOut").textContent="KI ist hier nicht aktiv – Mehr → KI-Einstellungen (Gemini) oder Claude-Version öffnen.";return}
  sCtl?.abort();sCtl=new AbortController();$("sStop").hidden=false;$("sBtn").disabled=true;$("sOut").textContent="Lese Auskunft…";
  try{
-  const lim=await sample.limits().catch(()=>({}));const maxImg=lim.images?.maxCount||0;let text=$("sText").value.trim(),imgs=[];
+  const maxImg=await maxImages();let text=$("sText").value.trim(),imgs=[];
   for(const f of sFiles){if(f.type=="application/pdf"){const r=await readPdf(f,Math.max(0,maxImg-imgs.length));text+=r.text;if(r.text.replace(/\s|---|Seite \d+/g,"").length<300)imgs.push(...r.imgs)}else if(maxImg&&imgs.length<maxImg)imgs.push(f)}
   imgs=imgs.slice(0,maxImg);
   if(!text&&!imgs.length){$("sOut").textContent="Bitte eine Datei wählen oder Text einfügen.";return}
@@ -492,7 +564,7 @@ Wenn Bilder beigefügt sind, sind das Seiten der Auskunft. Nenne keine vollstän
 Haushalt: ${JSON.stringify(haus())}
 Text der Auskunft: ${JSON.stringify(text.slice(0,60000))}`;
   const opt={signal:sCtl.signal,cache:false,onText:({text})=>{$("sOut").textContent=text}};if(imgs.length)opt.images=imgs;
-  const r=await sample(prompt,opt);$("sOut").textContent=r.text+(r.truncated?"\n…(gekürzt)":"");
+  const r=await ask(prompt,opt);$("sOut").textContent=r.text+(r.truncated?"\n…(gekürzt)":"");
  }catch(e){$("sOut").textContent=e?.code=="not_granted"?"KI-Zugriff wurde nicht erlaubt.":e?.code=="rate_limited"?"Zu viele Anfragen – bitte kurz warten.":e?.code=="cancelled"||e?.name=="AbortError"?"Gestoppt.":e?.code=="image_rejected"?"Bild nicht lesbar – bitte PDF oder anderes Foto nutzen.":"Auswertung fehlgeschlagen: "+(e?.message||e)}
  finally{$("sStop").hidden=true;$("sBtn").disabled=false}
 }
@@ -506,21 +578,21 @@ function starTag(id){const a=AVG[id];return a?`<span class="st">★ ${a.avg.toLo
 const fmtD=s=>new Date(s+"T12:00:00").toLocaleDateString("de-DE");
 function status(){
  const age=Math.round((today()-new Date(STAND+"T00:00:00"))/864e5);
- $("stStand").textContent="Konditionen geprüft am "+fmtD(STAND)+(age>2?" – älter als "+age+" Tage, bitte vor Abschluss auf der Bankseite prüfen":"");
+ $("stStand").textContent="Konditionen geprüft am "+fmtD(STAND)+(age>14?" – älter als "+age+" Tage, bitte vor Abschluss auf der Bankseite prüfen":"");
  const items=[];B.forEach(b=>{const d=daysLeft(b);if(d!=null&&d<0)items.push(b.n+": Aktion ist abgelaufen – Konditionen ohne Aktion prüfen");else if(d!=null&&d<=7)items.push(b.n+": Aktion endet "+(d==0?"heute":"in "+d+" Tagen"))});
  (window.__H||[]).forEach(x=>items.push(String(x)));
  $("stList").innerHTML=items.map(t=>`<li>${esc(t)}</li>`).join("")||"<li>Keine abgelaufenen Aktionen.</li>";
  $("uStand").textContent=fmtD(STAND);$("uApp").textContent=APPV;$("schufaPreis").textContent=M.schufaBonitaetsauskunft||"ca. 29,95 € einmalig";
 }
-const LOG=["1.5 – Vivid, bunq, BBVA im Vergleich; Bargeld einzahlen; Ausland & Geldwäsche-Listen","1.4 – Meine Bank im Vergleich, Kontoauszüge und Jahresabschluss per KI analysieren","1.3 – Menü, Update-Funktion, Bewertungen, Schufa-Antrag, tägliche Prüfung, Ablauf-Hinweise","1.2 – Kreditkarten, Kredit-Bewertung, Zinsen erklärt, Haushaltsrechner, Schufa-Auswertung","1.1 – Erste Version: Gehaltskonten mit Zinsen und KI-Prüfung"];
+const LOG=["1.6 – Reiter-Navigation, 1. Jahr mit Bonus, Steuern, Wechsel-Hilfe, KI in der Android-App (Gemini), Datenschutz","1.5 – Vivid, bunq, BBVA im Vergleich; Bargeld einzahlen; Ausland & Geldwäsche-Listen","1.4 – Meine Bank im Vergleich, Kontoauszüge und Jahresabschluss per KI analysieren","1.3 – Menü, Update-Funktion, Bewertungen, Schufa-Antrag, tägliche Prüfung, Ablauf-Hinweise","1.2 – Kreditkarten, Kredit-Bewertung, Zinsen erklärt, Haushaltsrechner, Schufa-Auswertung","1.1 – Erste Version: Gehaltskonten mit Zinsen und KI-Prüfung"];
 $("uLog").innerHTML=LOG.map(t=>`<li>${esc(t)}</li>`).join("");
 /* Update: Daten neu laden */
 async function loadData(manual){
  if(manual)$("uMsg").textContent="Suche nach Updates…";
- try{const r=await fetch("data.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const d=await r.json();
+ try{const src=(location.protocol=="file:"&&window.BVApp&&window.BVApp.dataUrl)?window.BVApp.dataUrl():"data.json?t="+Date.now();const r=await fetch(src,{cache:"no-store"});if(!r.ok)throw 0;const d=await r.json();
   const neu=d.stand&&d.stand!==STAND;
   if(Array.isArray(d.konten)&&d.konten.length)B=d.konten;if(Array.isArray(d.kreditkarten)&&d.kreditkarten.length)K=d.kreditkarten;if(d.kredit)KX=Object.assign({},KX,d.kredit);
-  if(d.markt)M=Object.assign({},M,d.markt);if(d.stand)STAND=d.stand;window.__H=Array.isArray(d.hinweise)?d.hinweise:[];
+  if(d.markt)M=Object.assign({},M,d.markt);if(d.impressum){$("impText").textContent=String(d.impressum);$("impBox").hidden=false}if(d.stand)STAND=d.stand;window.__H=Array.isArray(d.hinweise)?d.hinweise:[];
   obOpts();render();renderK();lohnt();status();$("ktab").innerHTML=B.map(ktRow).join("");
   if(manual)$("uMsg").textContent=(d.appVersion&&d.appVersion>APPV)?"Neue App-Version "+d.appVersion+" verfügbar – Seite neu laden.":neu?"Neue Konditionen geladen (Stand "+fmtD(STAND)+").":"Alles aktuell – Stand "+fmtD(STAND)+".";
  }catch(e){if(manual)$("uMsg").textContent="Update-Server nicht erreichbar – gezeigt wird der Stand "+fmtD(STAND)+".";status()}
@@ -569,7 +641,7 @@ function obFill(){$("obName").value=OB.name||"";$("obFee").value=OB.fee||0;$("ob
 function obRead(){const prev=OB.id;OB.id=$("obSel").value;if(prev!==OB.id){$("obReal").value=""}OB.name=$("obName").value.trim();OB.fee=+$("obFee").value||0;OB.kart=+$("obKart").value||0;OB.z=+$("obZ").value||0;OB.dispo=$("obDispo").value;OB.real=$("obReal").value;obSave()}
 /** Ertrag/Kosten der eigenen Bank pro Jahr */
 function obCalc(){const gu=+$("gut").value||0;if(!OB.id)return null;
- if(OB.id=="custom"){const kosten=OB.real!==""&&OB.real!=null?+OB.real:OB.fee*12+OB.kart;return{name:OB.name||"Deine Bank",z:OB.z,kosten,zins:gu*OB.z/100,ertrag:gu*OB.z/100-kosten,known:true}}
+ if(OB.id=="custom"){const kosten=OB.real!==""&&OB.real!=null?+OB.real:OB.fee*12+OB.kart;return{name:OB.name||"Deine Bank",z:OB.z,kosten,zins:tax(gu*OB.z/100),ertrag:tax(gu*OB.z/100)-kosten,known:true}}
  const b=B.find(x=>x.id==OB.id);if(!b)return null;const c=calc(b);const real=OB.real!==""&&OB.real!=null;const kosten=real?+OB.real:c.kosten;
  return{name:b.n,z:b.z,kosten,zins:c.zins,ertrag:kosten==null?null:c.zins-kosten,known:kosten!=null}}
 function customRow(){const m=obCalc();if(!m)return"";const mx=Math.max(...B.map(b=>b.z),0.01);
@@ -595,9 +667,9 @@ async function readAny(files,label,maxImg,imgs){let t="";
   else t+=`\n=== ${label}: ${f.name} ===\n`+(await f.text()).slice(0,60000)}
  return t}
 async function runKA(){
- if(!sample){$("kaOut").textContent="KI ist in dieser Ansicht nicht verfügbar – öffne die Seite in Claude.";return}
+ if(!aiOK()){$("kaOut").textContent="KI ist hier nicht aktiv – Mehr → KI-Einstellungen (Gemini) oder Claude-Version öffnen.";return}
  kaCtl?.abort();kaCtl=new AbortController();$("kaStop").hidden=false;$("kaBtn").disabled=true;$("kaApply").hidden=true;kaVals=null;$("kaOut").textContent="Lese Dateien…";
- try{const lim=await sample.limits().catch(()=>({}));const maxImg=lim.images?.maxCount||0;let imgs=[];
+ try{const maxImg=await maxImages();let imgs=[];
   let text=await readAny(kaFiles,"Kontoauszug",maxImg,imgs);text+=await readAny(jaFiles,"Jahresabschluss/Entgeltaufstellung",maxImg,imgs);
   const extra=$("kaText").value.trim();if(extra)text+="\n=== Eingabe des Nutzers ===\n"+extra;imgs=imgs.slice(0,maxImg);
   if(!text.trim()&&!imgs.length){$("kaOut").textContent="Bitte Kontoauszüge oder Jahresabschluss wählen oder Text einfügen.";return}
@@ -618,7 +690,7 @@ Vergleichsdaten (Stand ${STAND}): ${JSON.stringify(B.map(({url,krUrl,pro,con,...
 Unterlagen:
 ${text.slice(0,120000)}`;
   const opt={signal:kaCtl.signal,cache:false,onText:({text})=>{$("kaOut").textContent=text.replace(/\n?WERTE\s*\{[\s\S]*$/,"")}};if(imgs.length)opt.images=imgs;
-  const r=await sample(prompt,opt);
+  const r=await ask(prompt,opt);
   const m=r.text.match(/WERTE\s*(\{[\s\S]*?\})\s*$/);
   $("kaOut").textContent=r.text.replace(/\n?WERTE\s*\{[\s\S]*$/,"")+(r.truncated?"\n…(gekürzt)":"");
   if(m){try{kaVals=JSON.parse(m[1]);$("kaApply").hidden=false}catch(e){}}
@@ -629,8 +701,22 @@ $("kaApply").onclick=()=>{const v=kaVals;if(!v)return;const num=x=>typeof x=="nu
  if(num(v.kosten_jahr)!=null)OB.real=String(Math.round(v.kosten_jahr*100)/100);
  if(!OB.id||OB.id=="custom"){OB.id="custom";if(v.bank_name)OB.name=String(v.bank_name).slice(0,60);if(num(v.kontofuehrung_monat)!=null)OB.fee=v.kontofuehrung_monat;if(num(v.karten_jahr)!=null)OB.kart=v.karten_jahr;if(num(v.guthabenzins)!=null)OB.z=v.guthabenzins;if(num(v.dispozins)!=null)OB.dispo=String(v.dispozins)}
  if(num(v.gehalt_monat)!=null)$("geh").value=Math.round(v.gehalt_monat);if(num(v.guthaben_schnitt)!=null)$("gut").value=Math.round(v.guthaben_schnitt);
- obSave();obOpts();obFill();render();save();$("kaApply").hidden=true;$("meinebank").scrollIntoView({behavior:"smooth"})};
-obLoad();obOpts();obFill();rOpts();rStars(0);render();rate();lohnt();haus();renderK();status();loadData(false);
+ obSave();obOpts();obFill();render();save();$("kaApply").hidden=true;tab("m")};
+
+/* Reiter */
+function tab(t){document.querySelectorAll("[data-tab]").forEach(e=>e.classList.toggle("tabhide",!e.dataset.tab.split(" ").includes(t)));
+ document.querySelectorAll(".tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.t==t));try{localStorage.setItem("gkv_tab",t)}catch(e){}window.scrollTo(0,0)}
+document.querySelector(".tabbar").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(b)tab(b.dataset.t)});
+document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const el=document.getElementById(a.getAttribute("href").slice(1));const sec=el&&el.closest("[data-tab]");if(!sec)return;e.preventDefault();tab(sec.dataset.tab.split(" ")[0]);el.scrollIntoView()});
+/* Wechsel-Checkliste */
+const WL=["Neues Konto eröffnen (Video- oder Post-Ident)","Kontowechsel starten: App-Service der neuen Bank oder gesetzliche Kontowechselhilfe","Arbeitgeber / Rentenkasse: neue IBAN fürs Gehalt mitteilen","Daueraufträge (Miete, Sparpläne) neu anlegen","Lastschriften umstellen: Strom, Gas, Handy, Internet, Versicherungen, Streaming, Fitness","PayPal, Amazon, Apple/Google Pay und andere Apps auf das neue Konto umstellen","Ämter: Finanzamt, Kindergeld/Familienkasse, Krankenkasse, Kfz-Steuer","Altes Konto 2–3 Monate parallel laufen lassen und Kontoauszüge prüfen","Restguthaben überweisen, altes Konto kündigen"];
+let WD={};try{WD=JSON.parse(localStorage.getItem("gkv_wl")||"{}")}catch(e){}
+function wRender(){$("wlist").innerHTML=WL.map((t,i)=>`<label class="wl${WD[i]?" done":""}"><input type="checkbox" data-i="${i}"${WD[i]?" checked":""}><span>${esc(t)}</span></label>`).join("")}
+$("wlist").addEventListener("change",e=>{const i=e.target.dataset.i;if(i==null)return;WD[i]=e.target.checked;try{localStorage.setItem("gkv_wl",JSON.stringify(WD))}catch(x){}wRender()});
+$("wReset").onclick=()=>{WD={};try{localStorage.removeItem("gkv_wl")}catch(x){}wRender()};
+$("uAsk").onclick=async()=>{const t="Bankdaten aktualisieren (Bankvergleich, Stand "+fmtD(STAND)+")";try{await navigator.clipboard.writeText(t);$("uMsg").textContent="Kopiert – in den Claude-Chat einfügen."}catch(e){$("uMsg").textContent="Schreib Claude: „"+t+"“"}};
+wRender();obLoad();obOpts();obFill();rOpts();rStars(0);render();rate();lohnt();haus();renderK();status();loadData(false);
+{let t="v";try{t=localStorage.getItem("gkv_tab")||"v"}catch(e){}tab(t)}
 (async()=>{for(let i=0;i<40&&sample===null;i++)await new Promise(r=>setTimeout(r,250));if(sample)autoCheck()})();
 }
 </script>
